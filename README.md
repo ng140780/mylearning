@@ -119,12 +119,14 @@ cd ../backend
 The test suite currently covers:
 
 - React component and interaction tests.
+- Phase 2 routes and application-shell interactions.
 - Django health API response behavior.
 - PostgreSQL migration availability.
 - Frontend build and lint validation.
 
 ## Current status
 
-Phase 1 project foundation is complete and awaits approval before Phase 2.
-No course, pathway, programme, quiz, assignment, or learner-progress functionality
-has been implemented.
+Phase 2 design-system and application-shell implementation is complete and
+awaits approval before Phase 3. Reusable placeholder routes preserve the Stitch
+navigation, but no course, pathway, programme, quiz, assignment, or
+learner-progress functionality has been implemented.

@@ -1,4 +1,11 @@
-@import url("https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&family=Red+Hat+Display:wght@600;700&family=Red+Hat+Mono:wght@400;500&display=swap");
+@import "@fontsource/commissioner/400.css";
+@import "@fontsource/commissioner/500.css";
+@import "@fontsource/commissioner/600.css";
+@import "@fontsource/red-hat-display/600.css";
+@import "@fontsource/red-hat-display/700.css";
+@import "@fontsource/red-hat-mono/400.css";
+@import "@fontsource/red-hat-mono/500.css";
+@import "material-symbols/outlined.css";
 @import "tailwindcss";
 
 @theme {
@@ -45,6 +52,11 @@
   --text-body-md: 14px;
   --text-body-sm: 12px;
   --text-label-md: 12px;
+  --text-label-lg: 14px;
+  --text-mono-sm: 12px;
+  --text-mono-md: 13px;
+  --text-body-lg: 16px;
+  --text-display-lg: 36px;
   --radius-sm: 6px;
   --radius-md: 12px;
   --radius-lg: 16px;
@@ -68,4 +80,16 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+:focus-visible {
+  outline: 2px solid #0037b0;
+  outline-offset: 2px;
 }

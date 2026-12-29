@@ -216,3 +216,27 @@ cp .env.example .env
 
 Database setup is separate and documented in `README.md`. Environment files
 must remain uncommitted.
+
+## Phase 2 component structure
+
+Reusable Phase 2 UI belongs in `frontend/src/components/`.
+
+- Layout ownership belongs to `AppLayout`.
+- Sidebar state belongs to `AppLayout` and is rendered by `Sidebar`.
+- Top navigation composition belongs to `TopBar`.
+- Route placeholders belong to `frontend/src/pages/`.
+- Typed API access belongs to `frontend/src/services/`.
+
+Before changing a component, inspect the matching Stitch export and
+`mylearning_design_system.md`. Preserve existing palette, typography, spacing,
+radius, and navigation patterns.
+
+Run this verification set after component changes:
+
+```bash
+cd frontend
+npm test
+npm run lint
+npm run format:check
+npm run build
+```

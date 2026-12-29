@@ -14,6 +14,10 @@
     "format:check": "prettier --check \"src/**/*.{ts,tsx,css}\""
   },
   "dependencies": {
+    "@fontsource/commissioner": "^6.0.1",
+    "@fontsource/red-hat-display": "^6.0.0",
+    "@fontsource/red-hat-mono": "^6.0.0",
+    "material-symbols": "^0.51.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "react-router-dom": "^7.18.8"

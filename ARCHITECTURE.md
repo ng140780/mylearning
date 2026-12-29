@@ -212,3 +212,17 @@ The Phase 1 foundation implements only the application shell boundaries:
   hosts, and CORS origins.
 
 No business model or domain API is active in this phase.
+
+## Phase 2 implementation
+
+Phase 2 is presentation-only:
+
+- `AppLayout` composes the shared shell around routed pages.
+- `Sidebar` owns desktop collapse and mobile slide-over presentation.
+- `TopBar` composes breadcrumbs, search, notifications, and profile controls.
+- Shared UI primitives live in `frontend/src/components/`.
+- Route parameters are declared so future detail pages can reuse the route
+  ownership without introducing business APIs.
+
+The Phase 2 pages are placeholders. They demonstrate the shell and common
+interactions but do not read or mutate Django domain data.

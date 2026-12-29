@@ -2,9 +2,9 @@
 
 ## Current phase
 
-**Phase 1: Project foundation and frontend setup**
+**Phase 2: Design system, application shell and navigation**
 
-Status: **Implementation complete — awaiting approval before Phase 2**
+Status: **Implementation complete — awaiting approval before Phase 3**
 
 No application implementation will begin until the Phase 0 documents and architecture are reviewed and approved.
 
@@ -67,13 +67,23 @@ No application implementation will begin until the Phase 0 documents and archite
 - Added frontend and backend tests.
 - Created `docs/`, root `.gitignore`, environment examples, and lock/manifests.
 - Verified frontend test, lint, build, backend test, migration check, and servers.
+- Added reusable React components for the application shell, navigation,
+  typography, cards, badges, progress, form controls, tabs, accordions,
+  modals, tables, loading, and empty states.
+- Added all Phase 2 route patterns for the 14 Stitch screen areas.
+- Added desktop, collapsed, and mobile sidebar navigation.
+- Added responsive top bar, breadcrumbs, search, notifications, and profile
+  controls.
+- Moved shared avatar and course artwork copies into frontend shared assets.
+- Replaced external Google font and Tailwind dependencies with local packages.
+- Added route, modal, sidebar, tabs, accordion, and 404 tests.
 
 ## Pending tasks
 
-- Approve the completed Phase 1 foundation.
+- Approve the completed Phase 2 shell and navigation foundation.
 - Implement authentication decisions when they become part of a later approved phase.
-- Convert Stitch screens into reusable components.
-- Implement API models and endpoints.
+- Replace temporary route placeholders with Phase 3 course domain screens.
+- Implement course, pathway, and programme API models and endpoints.
 
 ## Known issues
 
@@ -84,14 +94,18 @@ No application implementation will begin until the Phase 0 documents and archite
 - Search, lesson completion, quiz answers, notes, and hierarchy edits do not persist.
 - The stitch export has no authentication or API integration.
 - The component sticker sheet described in the design system is missing.
+- Domain placeholders intentionally remain; business content is excluded from
+  Phase 2.
+- Mobile visual verification should be repeated in a real browser before
+  Phase 3 begins.
 
 ## Next steps
 
-1. Obtain approval to proceed beyond Phase 1.
-2. Create or verify the Git Phase 1 checkpoint commit.
-3. Build the reusable design system and application shell in Phase 2.
-4. Implement domain functionality only after Phase 2 approval.
+1. Obtain approval to proceed beyond Phase 2.
+2. Create and push the Phase 2 Git checkpoint.
+3. Implement the course domain in Phase 3.
+4. Replace temporary placeholders only after Phase 3 approval.
 
 ## Approval checkpoint
 
-**Do not start Phase 2 until the Phase 1 foundation is approved.**
+**Do not start Phase 3 until the Phase 2 shell and navigation are approved.**

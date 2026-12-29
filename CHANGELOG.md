@@ -79,3 +79,38 @@ Date: 2026-12-29
 - No course, pathway, programme, quiz, assignment, or progress business models
   were created.
 - No production redesign or domain UI implementation was added.
+
+## Phase 2 — Design system and application shell
+
+Date: 2026-12-29
+
+### Added
+
+- Added reusable AppShell layout components: `AppLayout`, `Sidebar`, and
+  `TopBar`.
+- Added reusable `Breadcrumb`, `SearchBar`, `NotificationButton`, and
+  `UserProfile` components.
+- Added reusable UI components for buttons, cards, badges, progress,
+  form controls, tabs, accordions, modals, tables, loading, and empty states.
+- Added routes for dashboard, courses, learning, lessons, pathways,
+  programmes, quizzes, assignments, resources, analytics, and settings.
+- Added desktop collapse, mobile slide-over, active navigation, modal,
+  tabs, and accordion interactions.
+- Centralized Stitch palette and typography in Tailwind theme tokens.
+- Added local Fontsource and Material Symbols packages.
+- Copied visual avatars and course artwork into shared frontend assets
+  without changing the original `design/` directory.
+
+### Verification
+
+- 20 frontend route and component tests pass.
+- Frontend lint passes.
+- Frontend production build passes.
+- Original Stitch files remain unchanged.
+
+### Restrictions respected
+
+- No database business models or migrations were added.
+- No course, pathway, programme, quiz, assignment, or progress logic was
+  implemented.
+- Stitch exports were preserved and used only as visual references.
