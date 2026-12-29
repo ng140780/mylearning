@@ -7,7 +7,7 @@
 Status: **Implementation complete — awaiting approval before Phase 4**
 
 Phase 2 Git checkpoint: `333ba7a feat: implement Phase 2 design shell and navigation`
-Phase 3 implementation is awaiting a Git checkpoint.
+Phase 3 Git checkpoint: `b18e210 feat: implement Phase 3 course management and learning experience`
 
 No application implementation will begin until the Phase 0 documents and architecture are reviewed and approved.
 
