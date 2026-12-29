@@ -1,0 +1,334 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Progress &amp; Analytics — MyLearning</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0037B0',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1D4ED8',
+        'on-primary-container': '#FFFFFF',
+        'primary-tint': '#EFF4FF',
+        'on-primary-tint': '#002682',
+        'secondary': '#1E293B',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E2E8F0',
+        'on-secondary-container': '#1E293B',
+        'tertiary': '#006A61',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#E0F2F1',
+        'on-tertiary-container': '#003732',
+        'warning': '#904D00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDE3',
+        'on-warning-container': '#4D2600',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#690005',
+        'background': '#F8FAFC',
+        'on-background': '#0B1C30',
+        'surface': '#FFFFFF',
+        'surface-dim': '#E2E8F0',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'surface-container-highest': '#CBD5E1',
+        'on-surface': '#0B1C30',
+        'surface-variant': '#F1F5F9',
+        'on-surface-variant': '#475569',
+        'outline': '#64748B',
+        'outline-variant': '#CBD5E1',
+        'inverse-surface': '#0B1C30',
+        'inverse-on-surface': '#F8FAFC',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-on-surface/40 z-30 lg:hidden hidden" onclick="toggleMobileSidebar()"></div>
+
+    <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-40 min-h-[1024px] w-64 bg-surface border-r border-outline-variant flex flex-col justify-between transition-all duration-surface-enter -translate-x-full lg:translate-x-0 shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="h-16 px-gutter-md flex items-center justify-between border-b border-surface-container-high">
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-2.5 overflow-hidden">
+            <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]">local_library</span>
+            </div>
+            <span data-design-text-token="headline-sm" class="sidebar-label font-headline text-headline-sm text-on-surface whitespace-nowrap">MyLearning</span>
+          </a>
+          <button type="button" onclick="toggleSidebarCollapse()" aria-label="Toggle sidebar" class="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors shrink-0">
+            <span id="collapse-icon" class="material-symbols-outlined text-[20px]">left_panel_close</span>
+          </button>
+        </div>
+
+        <nav aria-label="Main navigation" class="p-3 flex flex-col gap-1">
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[20px] shrink-0">dashboard</span>
+            <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg whitespace-nowrap">Dashboard</span>
+          </a>
+          <a href="../lesson-player/LessonPlayer.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[20px] shrink-0">play_lesson</span>
+            <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg whitespace-nowrap">My Learning</span>
+          </a>
+          <a href="../pathways-listing/LearningPathways.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[20px] shrink-0">route</span>
+            <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg whitespace-nowrap">Learning Pathways</span>
+          </a>
+          <a href="../course-catalogue/CourseCatalogue.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[20px] shrink-0">menu_book</span>
+            <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg whitespace-nowrap">Courses</span>
+          </a>
+          <a href="../programmes-listing/AcademicProgrammes.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[20px] shrink-0">school</span>
+            <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg whitespace-nowrap">Academic Programmes</span>
+          </a>
+          <a href="../resource-library/ResourceLibrary.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[20px] shrink-0">folder_open</span>
+            <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg whitespace-nowrap">Resources</span>
+          </a>
+          <a href="../progress-analytics/ProgressAnalytics.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-tint text-primary font-medium transition-colors">
+            <span class="material-symbols-outlined text-[20px] shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;">insights</span>
+            <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg whitespace-nowrap">Progress &amp; Analytics</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-3 border-t border-surface-container-high flex flex-col gap-1">
+        <a href="../settings/GeneralSettings.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0">settings</span>
+          <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg whitespace-nowrap">Settings</span>
+        </a>
+        <a href="../settings/GeneralSettings.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0">help</span>
+          <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg whitespace-nowrap">Help</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 h-16 bg-surface border-b border-outline-variant px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="toggleMobileSidebar()" aria-label="Open navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded text-on-surface-variant hover:bg-surface-container">
+            <span class="material-symbols-outlined text-[22px]">menu</span>
+          </button>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-body-sm text-on-surface-variant truncate">
+            <a href="../dashboard/Dashboard.html" class="font-label text-label-md text-on-surface-variant hover:text-on-surface">MyLearning</a>
+            <span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+            <span class="font-label text-label-md text-on-surface font-medium">Progress &amp; Analytics</span>
+          </nav>
+        </div>
+        <a href="../settings/GeneralSettings.html" class="flex items-center gap-2.5 pl-2">
+          <img src="images/image_1.png" alt="Maya Lin" class="w-8 h-8 rounded-full object-cover border border-outline-variant">
+        </a>
+      </header>
+
+      <main class="flex-1 w-full max-w-[1200px] mx-auto px-gutter-md lg:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+        <!-- Header & Scope Switcher -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div class="flex flex-col gap-1">
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">Progress &amp; analytics</h1>
+            <p class="text-body-md text-on-surface-variant">Track completion, study hours, and assessment performance across every organisational level.</p>
+          </div>
+          <select aria-label="Analytics scope" class="px-3 py-2 rounded bg-surface border border-outline-variant text-label-md text-on-surface focus:border-primary focus:ring-1 focus:ring-primary">
+            <option>Scope: Overall Platform</option>
+            <option>Programme: BSc Computer Science</option>
+            <option>Pathway: Frontend Developer</option>
+            <option>Course: Introduction to Web Development</option>
+          </select>
+        </div>
+
+        <!-- Top KPI Row -->
+        <section class="grid grid-cols-2 lg:grid-cols-4 gap-gutter-md tabular-nums">
+          <div class="bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col gap-1">
+            <span class="text-label-md text-on-surface-variant">Course completion</span>
+            <span class="text-headline-md font-headline text-on-surface">68%</span>
+            <span class="text-body-sm text-tertiary">6 of 9 enrolled</span>
+          </div>
+          <div class="bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col gap-1">
+            <span class="text-label-md text-on-surface-variant">Learning hours (30d)</span>
+            <span class="text-headline-md font-headline text-on-surface">38.5h</span>
+            <span class="text-body-sm text-primary">Avg 1.3h / day</span>
+          </div>
+          <div class="bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col gap-1">
+            <span class="text-label-md text-on-surface-variant">Quiz average</span>
+            <span class="text-headline-md font-headline text-on-surface">89%</span>
+            <span class="text-body-sm text-tertiary">11 quizzes passed</span>
+          </div>
+          <div class="bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col gap-1">
+            <span class="text-label-md text-on-surface-variant">Programme credits</span>
+            <span class="text-headline-md font-headline text-on-surface">90 / 360</span>
+            <span class="text-body-sm text-on-surface-variant">BSc Computer Science</span>
+          </div>
+        </section>
+
+        <!-- Charts Row -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-gutter-lg">
+          <!-- Weekly Study Hours Bar Chart (CSS/SVG) -->
+          <section class="lg:col-span-7 bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-4">
+            <div class="flex items-center justify-between">
+              <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Weekly learning hours</h2>
+              <span class="text-label-sm text-on-surface-variant tabular-nums">Total: 11.2h this week</span>
+            </div>
+            <div class="h-48 flex items-end justify-between gap-3 pt-4 border-b border-surface-container-high tabular-nums">
+              <div class="flex-1 flex flex-col items-center gap-2"><div class="w-full max-w-[36px] bg-primary-container rounded-t" style="height: 60%"></div><span class="text-label-sm text-on-surface-variant">Mon</span></div>
+              <div class="flex-1 flex flex-col items-center gap-2"><div class="w-full max-w-[36px] bg-primary-container rounded-t" style="height: 45%"></div><span class="text-label-sm text-on-surface-variant">Tue</span></div>
+              <div class="flex-1 flex flex-col items-center gap-2"><div class="w-full max-w-[36px] bg-primary-container rounded-t" style="height: 85%"></div><span class="text-label-sm text-on-surface-variant">Wed</span></div>
+              <div class="flex-1 flex flex-col items-center gap-2"><div class="w-full max-w-[36px] bg-primary-container rounded-t" style="height: 30%"></div><span class="text-label-sm text-on-surface-variant">Thu</span></div>
+              <div class="flex-1 flex flex-col items-center gap-2"><div class="w-full max-w-[36px] bg-primary-container rounded-t" style="height: 70%"></div><span class="text-label-sm text-on-surface-variant">Fri</span></div>
+              <div class="flex-1 flex flex-col items-center gap-2"><div class="w-full max-w-[36px] bg-primary-tint border border-primary rounded-t" style="height: 95%"></div><span class="text-label-sm text-primary font-semibold">Sat</span></div>
+              <div class="flex-1 flex flex-col items-center gap-2"><div class="w-full max-w-[36px] bg-primary-container rounded-t" style="height: 50%"></div><span class="text-label-sm text-on-surface-variant">Sun</span></div>
+            </div>
+          </section>
+
+          <!-- Multi-level Completion Breakdown -->
+          <section class="lg:col-span-5 bg-surface border border-outline-variant rounded-md p-gutter-lg flex flex-col gap-4 tabular-nums">
+            <h2 data-design-text-token="headline-sm" class="font-headline text-headline-sm text-on-surface">Completion by level</h2>
+            <div class="flex flex-col gap-4">
+              <div class="flex flex-col gap-1.5">
+                <div class="flex justify-between text-label-md"><span>Frontend Developer (Pathway)</span><span class="font-semibold text-primary">64%</span></div>
+                <div class="w-full h-2 rounded-full bg-surface-container"><div class="h-full bg-primary-container rounded-full" style="width: 64%"></div></div>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <div class="flex justify-between text-label-md"><span>Python for Everyday Tasks (Pathway)</span><span class="font-semibold text-tertiary">88%</span></div>
+                <div class="w-full h-2 rounded-full bg-surface-container"><div class="h-full bg-tertiary rounded-full" style="width: 88%"></div></div>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <div class="flex justify-between text-label-md"><span>BSc Computer Science (Programme)</span><span class="font-semibold text-primary">28%</span></div>
+                <div class="w-full h-2 rounded-full bg-surface-container"><div class="h-full bg-primary-container rounded-full" style="width: 28%"></div></div>
+              </div>
+              <div class="flex flex-col gap-1.5">
+                <div class="flex justify-between text-label-md"><span>Introduction to Web Development</span><span class="font-semibold text-primary">58%</span></div>
+                <div class="w-full h-2 rounded-full bg-surface-container"><div class="h-full bg-primary-container rounded-full" style="width: 58%"></div></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Assessment Results Table -->
+        <section class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+          <div class="px-gutter-md py-3 bg-surface-container-low border-b border-outline-variant">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Recent assessment results</h2>
+          </div>
+          <table class="w-full text-left border-collapse">
+            <thead class="border-b border-surface-container-high text-label-md text-on-surface-variant">
+              <tr>
+                <th class="px-gutter-md py-3">Assessment</th>
+                <th class="px-gutter-md py-3">Course / Module</th>
+                <th class="px-gutter-md py-3">Date</th>
+                <th class="px-gutter-md py-3 text-right">Score</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-surface-container-high text-body-md tabular-nums">
+              <tr>
+                <td class="px-gutter-md py-3 font-medium text-on-surface">CSS &amp; Layout Quiz</td>
+                <td class="px-gutter-md py-3 text-on-surface-variant">Introduction to Web Development</td>
+                <td class="px-gutter-md py-3 text-on-surface-variant">28 Dec 2026</td>
+                <td class="px-gutter-md py-3 text-right font-semibold text-tertiary">90%</td>
+              </tr>
+              <tr>
+                <td class="px-gutter-md py-3 font-medium text-on-surface">Set Theory &amp; Proofs Exam</td>
+                <td class="px-gutter-md py-3 text-on-surface-variant">Discrete Mathematics (CM1005)</td>
+                <td class="px-gutter-md py-3 text-on-surface-variant">15 Dec 2026</td>
+                <td class="px-gutter-md py-3 text-right font-semibold text-tertiary">86%</td>
+              </tr>
+            </tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebarCollapse() {
+      const sidebar = document.getElementById('app-sidebar');
+      const icon = document.getElementById('collapse-icon');
+      const labels = document.querySelectorAll('.sidebar-label');
+      const isCollapsed = sidebar.classList.contains('w-[72px]');
+      sidebar.classList.toggle('w-[72px]', !isCollapsed);
+      sidebar.classList.toggle('w-64', isCollapsed);
+      labels.forEach(el => el.classList.toggle('hidden', !isCollapsed));
+      icon.textContent = isCollapsed ? 'left_panel_close' : 'left_panel_open';
+    }
+    function toggleMobileSidebar() {
+      document.getElementById('app-sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+    }
+  </script>
+
+
+</body></html>

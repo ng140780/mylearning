@@ -1,0 +1,353 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BSc Computer Science — Programme Detail — MyLearning</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0037B0',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1D4ED8',
+        'on-primary-container': '#FFFFFF',
+        'primary-tint': '#EFF4FF',
+        'on-primary-tint': '#002682',
+        'secondary': '#1E293B',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E2E8F0',
+        'on-secondary-container': '#1E293B',
+        'tertiary': '#006A61',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#E0F2F1',
+        'on-tertiary-container': '#003732',
+        'warning': '#904D00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDE3',
+        'on-warning-container': '#4D2600',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#690005',
+        'background': '#F8FAFC',
+        'on-background': '#0B1C30',
+        'surface': '#FFFFFF',
+        'surface-dim': '#E2E8F0',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'surface-container-highest': '#CBD5E1',
+        'on-surface': '#0B1C30',
+        'surface-variant': '#F1F5F9',
+        'on-surface-variant': '#475569',
+        'outline': '#64748B',
+        'outline-variant': '#CBD5E1',
+        'inverse-surface': '#0B1C30',
+        'inverse-on-surface': '#F8FAFC',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-on-surface/40 z-30 lg:hidden hidden" onclick="toggleMobileSidebar()"></div>
+
+    <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-40 min-h-[1024px] w-64 bg-surface border-r border-outline-variant flex flex-col justify-between transition-all duration-surface-enter -translate-x-full lg:translate-x-0 shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="h-16 px-gutter-md flex items-center justify-between border-b border-surface-container-high">
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-2.5 overflow-hidden">
+            <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]">local_library</span>
+            </div>
+            <span data-design-text-token="headline-sm" class="sidebar-label font-headline text-headline-sm text-on-surface whitespace-nowrap">MyLearning</span>
+          </a>
+          <button type="button" onclick="toggleSidebarCollapse()" aria-label="Toggle sidebar" class="hidden lg:inline-flex items-center justify-center w-8 h-8 rounded text-on-surface-variant hover:bg-surface-container hover:text-on-surface transition-colors shrink-0">
+            <span id="collapse-icon" class="material-symbols-outlined text-[20px]">left_panel_close</span>
+          </button>
+        </div>
+
+        <nav aria-label="Main navigation" class="p-3 flex flex-col gap-1">
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[20px] shrink-0">dashboard</span>
+            <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg whitespace-nowrap">Dashboard</span>
+          </a>
+          <a href="../lesson-player/LessonPlayer.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[20px] shrink-0">play_lesson</span>
+            <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg whitespace-nowrap">My Learning</span>
+          </a>
+          <a href="../pathways-listing/LearningPathways.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[20px] shrink-0">route</span>
+            <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg whitespace-nowrap">Learning Pathways</span>
+          </a>
+          <a href="../course-catalogue/CourseCatalogue.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[20px] shrink-0">menu_book</span>
+            <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg whitespace-nowrap">Courses</span>
+          </a>
+          <a href="../programmes-listing/AcademicProgrammes.html" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-tint text-primary font-medium transition-colors">
+            <span class="material-symbols-outlined text-[20px] shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;">school</span>
+            <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg whitespace-nowrap">Academic Programmes</span>
+          </a>
+          <a href="../resource-library/ResourceLibrary.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[20px] shrink-0">folder_open</span>
+            <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg whitespace-nowrap">Resources</span>
+          </a>
+          <a href="../progress-analytics/ProgressAnalytics.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[20px] shrink-0">insights</span>
+            <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg whitespace-nowrap">Progress &amp; Analytics</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-3 border-t border-surface-container-high flex flex-col gap-1">
+        <a href="../settings/GeneralSettings.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0">settings</span>
+          <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg whitespace-nowrap">Settings</span>
+        </a>
+        <a href="../settings/GeneralSettings.html" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0">help</span>
+          <span data-design-text-token="label-lg" class="sidebar-label font-label text-label-lg whitespace-nowrap">Help</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <header class="sticky top-0 z-20 h-16 bg-surface border-b border-outline-variant px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="toggleMobileSidebar()" aria-label="Open navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded text-on-surface-variant hover:bg-surface-container">
+            <span class="material-symbols-outlined text-[22px]">menu</span>
+          </button>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-body-sm text-on-surface-variant truncate">
+            <a href="../programmes-listing/AcademicProgrammes.html" class="font-label text-label-md text-on-surface-variant hover:text-on-surface">Academic Programmes</a>
+            <span class="material-symbols-outlined text-[16px] text-outline">chevron_right</span>
+            <span class="font-label text-label-md text-on-surface font-medium truncate">BSc Computer Science</span>
+          </nav>
+        </div>
+        <div class="flex items-center gap-3">
+          <a href="../programme-editor/ProgrammeStructureEditor.html" class="px-3 py-1.5 rounded bg-surface border border-outline-variant text-label-md text-on-surface hover:bg-surface-container-low">Edit structure</a>
+          <a href="../settings/GeneralSettings.html" class="flex items-center gap-2.5 pl-2 border-l border-outline-variant">
+            <img src="images/image_1.png" alt="Maya Lin" class="w-8 h-8 rounded-full object-cover border border-outline-variant">
+          </a>
+        </div>
+      </header>
+
+      <main class="flex-1 w-full max-w-[1200px] mx-auto px-gutter-md lg:px-gutter-lg py-gutter-lg flex flex-col gap-gutter-lg">
+        <!-- Qualification Header -->
+        <section class="bg-surface border border-outline-variant rounded-lg p-gutter-lg flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="flex flex-col gap-2">
+            <span class="text-label-md font-label text-primary">Goldsmiths, University of London · Bachelor of Science (Hons)</span>
+            <h1 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-on-surface">BSc Computer Science</h1>
+            <p class="text-body-md text-on-surface-variant max-w-prose">
+              360-credit undergraduate degree structured across Levels 4, 5, and 6. Reusable courses are linked directly to programme modules without duplicating content.
+            </p>
+          </div>
+          <div class="grid grid-cols-3 gap-4 shrink-0 bg-surface-container-low border border-surface-container-high rounded-md p-4 tabular-nums">
+            <div class="flex flex-col">
+              <span class="text-label-sm text-on-surface-variant">Completed</span>
+              <span class="text-headline-sm font-headline text-tertiary">90 cr</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-label-sm text-on-surface-variant">In progress</span>
+              <span class="text-headline-sm font-headline text-primary">45 cr</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-label-sm text-on-surface-variant">Remaining</span>
+              <span class="text-headline-sm font-headline text-on-surface">225 cr</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- Expandable Hierarchical Tree -->
+        <section class="flex flex-col gap-gutter-md">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Academic structure</h2>
+
+          <!-- Level 4 (Expanded) -->
+          <div class="bg-surface border border-primary rounded-md overflow-hidden">
+            <button type="button" onclick="toggleTree(&#39;lvl-4&#39;)" class="w-full px-gutter-md py-3.5 bg-primary-tint/40 flex items-center justify-between text-left">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[20px] text-primary">folder_open</span>
+                <div>
+                  <h3 class="text-title-lg font-title text-on-surface">Level 4 — Foundation Year</h3>
+                  <span class="text-body-sm text-on-surface-variant tabular-nums">120 credits · 6 of 8 modules completed (75%)</span>
+                </div>
+              </div>
+              <span id="icon-lvl-4" class="material-symbols-outlined text-[20px] text-primary">expand_less</span>
+            </button>
+
+            <div id="lvl-4" class="p-gutter-md flex flex-col gap-3 border-t border-surface-container-high">
+              <!-- Semester 1 -->
+              <div class="pl-4 border-l-2 border-tertiary flex flex-col gap-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-title-md font-title text-on-surface">Semester 1 (Completed)</span>
+                  <span class="text-label-sm text-tertiary tabular-nums">60 / 60 credits</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                  <a href="../course-overview/CourseOverview.html" class="p-3 rounded bg-surface-container-low border border-surface-container-high flex items-center justify-between hover:border-primary">
+                    <span class="text-body-md text-on-surface">CM1005 · Discrete Mathematics</span>
+                    <span class="text-label-sm text-tertiary tabular-nums">15 cr · 100%</span>
+                  </a>
+                  <a href="../course-overview/CourseOverview.html" class="p-3 rounded bg-surface-container-low border border-surface-container-high flex items-center justify-between hover:border-primary">
+                    <span class="text-body-md text-on-surface">CM1010 · Intro to Programming I</span>
+                    <span class="text-label-sm text-tertiary tabular-nums">15 cr · 100%</span>
+                  </a>
+                </div>
+              </div>
+
+              <!-- Semester 2 -->
+              <div class="pl-4 border-l-2 border-primary flex flex-col gap-2 mt-2">
+                <div class="flex items-center justify-between">
+                  <span class="text-title-md font-title text-on-surface">Semester 2 (Current)</span>
+                  <span class="text-label-sm text-primary tabular-nums">30 / 60 credits</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                  <a href="../course-overview/CourseOverview.html" class="p-3 rounded bg-primary-tint/40 border border-primary flex items-center justify-between">
+                    <div>
+                      <span class="text-body-md font-semibold text-on-surface block">CM1040 · Web Development</span>
+                      <span class="text-label-sm text-primary">Linked Course: Introduction to Web Development</span>
+                    </div>
+                    <span class="text-label-sm text-primary font-semibold tabular-nums">15 cr · 58%</span>
+                  </a>
+                  <a href="../course-overview/CourseOverview.html" class="p-3 rounded bg-surface-container-low border border-surface-container-high flex items-center justify-between hover:border-primary">
+                    <div>
+                      <span class="text-body-md text-on-surface block">CM1035 · Algorithms &amp; Data Structures</span>
+                      <span class="text-label-sm text-on-surface-variant">Linked Course: Algorithms &amp; Data Structures</span>
+                    </div>
+                    <span class="text-label-sm text-primary tabular-nums">15 cr · 42%</span>
+                  </a>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Level 5 (Collapsed) -->
+          <div class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+            <button type="button" onclick="toggleTree(&#39;lvl-5&#39;)" class="w-full px-gutter-md py-3.5 flex items-center justify-between text-left hover:bg-surface-container-low">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[20px] text-outline">folder</span>
+                <div>
+                  <h3 class="text-title-lg font-title text-on-surface">Level 5 — Intermediate Studies</h3>
+                  <span class="text-body-sm text-on-surface-variant tabular-nums">120 credits · Upcoming</span>
+                </div>
+              </div>
+              <span id="icon-lvl-5" class="material-symbols-outlined text-[20px] text-on-surface-variant">expand_more</span>
+            </button>
+            <div id="lvl-5" class="hidden p-gutter-md border-t border-surface-container-high text-body-md text-on-surface-variant">
+              Includes Software Design &amp; Architecture, Databases, Networks &amp; the Web, and Agile Software Projects.
+            </div>
+          </div>
+
+          <!-- Level 6 (Collapsed) -->
+          <div class="bg-surface border border-outline-variant rounded-md overflow-hidden">
+            <button type="button" onclick="toggleTree(&#39;lvl-6&#39;)" class="w-full px-gutter-md py-3.5 flex items-center justify-between text-left hover:bg-surface-container-low">
+              <div class="flex items-center gap-3">
+                <span class="material-symbols-outlined text-[20px] text-outline">folder</span>
+                <div>
+                  <h3 class="text-title-lg font-title text-on-surface">Level 6 — Honours &amp; Final Project</h3>
+                  <span class="text-body-sm text-on-surface-variant tabular-nums">120 credits · Upcoming</span>
+                </div>
+              </div>
+              <span id="icon-lvl-6" class="material-symbols-outlined text-[20px] text-on-surface-variant">expand_more</span>
+            </button>
+            <div id="lvl-6" class="hidden p-gutter-md border-t border-surface-container-high text-body-md text-on-surface-variant">
+              Includes Final Year Project (30 credits), Machine Learning, and Mobile Development.
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebarCollapse() {
+      const sidebar = document.getElementById('app-sidebar');
+      const icon = document.getElementById('collapse-icon');
+      const labels = document.querySelectorAll('.sidebar-label');
+      const isCollapsed = sidebar.classList.contains('w-[72px]');
+      sidebar.classList.toggle('w-[72px]', !isCollapsed);
+      sidebar.classList.toggle('w-64', isCollapsed);
+      labels.forEach(el => el.classList.toggle('hidden', !isCollapsed));
+      icon.textContent = isCollapsed ? 'left_panel_close' : 'left_panel_open';
+    }
+    function toggleMobileSidebar() {
+      document.getElementById('app-sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+    }
+    function toggleTree(id) {
+      const el = document.getElementById(id);
+      const icon = document.getElementById('icon-' + id);
+      el.classList.toggle('hidden');
+      icon.textContent = el.classList.contains('hidden') ? 'expand_more' : 'expand_less';
+    }
+  </script>
+
+
+</body></html>

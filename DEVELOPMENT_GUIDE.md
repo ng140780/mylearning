@@ -1,0 +1,218 @@
+# MyLearning Development Guide
+
+## Development workflow
+
+Phase 0 is complete only as planning. Implementation should begin in a new approved phase.
+
+Recommended workflow:
+
+1. Read `STITCH_DESIGN_AUDIT.md` for exported UI findings.
+2. Read `ARCHITECTURE.md` before choosing a frontend or backend pattern.
+3. Read `DATABASE_DESIGN.md` before changing models or migrations.
+4. Create or update tests before implementing behavior.
+5. Implement the smallest focused backend and frontend change.
+6. Run targeted tests.
+7. Review the diff.
+8. Create a Git checkpoint commit.
+9. Update `PROJECT_PROGRESS.md` and `CHANGELOG.md`.
+
+## Repository conventions
+
+Keep the frontend and backend in separate directories:
+
+```text
+frontend/
+backend/
+design/                  # Read-only visual source
+STITCH_DESIGN_AUDIT.md
+ARCHITECTURE.md
+DATABASE_DESIGN.md
+DEVELOPMENT_GUIDE.md
+PROJECT_PROGRESS.md
+CHANGELOG.md
+```
+
+Do not modify files inside `design/` while adapting the interface. Treat it as source-of-truth reference material.
+
+## Frontend conventions
+
+- Use TypeScript for components and API data.
+- Use descriptive component and prop names.
+- Keep route-level components in page folders.
+- Keep reusable UI components separate from API or domain logic.
+- Define API response types explicitly.
+- Use Tailwind local classes rather than CDN Tailwind.
+- Reuse the Stitch palette and spacing instead of introducing a new visual system.
+
+Recommended frontend folders:
+
+```text
+src/
+  app/
+  components/
+  features/
+  routes/
+  services/
+  styles/
+  types/
+```
+
+This structure should be simplified if the first implementation reveals that it is too broad.
+
+## Backend conventions
+
+- Use Django apps only for meaningful domain areas.
+- Keep model names singular and descriptive.
+- Put validation close to domain rules.
+- Use serializers for API representation and input validation.
+- Keep unrelated HTTP operations in separate views or viewsets.
+- Use migrations for every database schema change.
+- Use environment variables for secrets and database settings.
+
+## Naming conventions
+
+- React components: PascalCase.
+- React hooks: `use` followed by a descriptive name.
+- Variables and functions: camelCase.
+- Python modules and functions: snake_case.
+- Django model classes: PascalCase.
+- API URL names: lowercase, hyphen-free, and descriptive.
+- Database join entities: descriptive relationship names.
+
+## Comments and documentation
+
+Comments should explain:
+
+- Why a relationship exists.
+- Why progress is stored separately from course content.
+- Why a hierarchy is flexible rather than fixed.
+- Non-obvious validation or aggregation logic.
+
+Avoid comments that restate code.
+
+Update documentation when:
+
+- An entity or relationship changes.
+- An API route changes.
+- A design decision differs from the audit.
+- A migration establishes a new canonical rule.
+
+## Testing strategy
+
+### Frontend
+
+Test:
+
+- Component rendering.
+- Route navigation.
+- Filter and search behavior.
+- Video/reading lesson mode switching.
+- Lesson completion UI.
+- Quiz answer and result transitions.
+- Responsive shell behavior.
+
+### Backend
+
+Test:
+
+- Model relationships.
+- Unique constraints.
+- Programme hierarchy cycle validation.
+- Course reuse across pathways and programmes.
+- Learner/course and learner/lesson progress uniqueness.
+- API permissions and validation.
+- Aggregated dashboard values.
+
+### Integration
+
+Add integration tests for:
+
+- Frontend API request and response behavior.
+- Django REST endpoints.
+- PostgreSQL migrations.
+
+### Minimum pre-commit checks
+
+Before a Git commit:
+
+- Run focused tests.
+- Run frontend type checking/build.
+- Run Django checks/tests.
+- Review migrations.
+- Review UI at desktop and mobile widths.
+
+## Git checkpoint strategy
+
+Create small commits that represent one complete concept.
+
+Examples:
+
+- `chore: initialise React and Django projects`
+- `feat: add reusable application shell`
+- `feat: add course catalogue API`
+- `feat: add lesson completion progress`
+
+Before committing:
+
+- Check `git status`.
+- Review only intended files.
+- Use descriptive commit messages.
+- Do not commit secrets or environment files.
+- Do not rewrite shared history without explicit approval.
+
+Before starting implementation, create a checkpoint commit containing only approved planning documents.
+
+## How to understand the codebase
+
+New contributors should read files in this order:
+
+1. `README.md`
+2. `PROJECT_PROGRESS.md`
+3. `STITCH_DESIGN_AUDIT.md`
+4. `ARCHITECTURE.md`
+5. `DATABASE_DESIGN.md`
+6. Frontend route and shell components
+7. Django domain models
+8. REST serializers and viewsets
+9. Tests
+
+## Accessibility requirements
+
+Future implementation should include:
+
+- Visible keyboard focus.
+- Semantic labels for form fields.
+- Accessible icon buttons.
+- Keyboard-accessible navigation and accordions.
+- Focus management for mobile sidebars and dialogs.
+- Text alternatives for visual progress data.
+- ARIA attributes only where native HTML semantics are insufficient.
+
+## Stop point
+
+Do not begin dependency installation or implementation until Phase 0 approval is given.
+
+## Phase 1 startup
+
+Frontend:
+
+```bash
+cd frontend
+npm install
+cp .env.example .env.local
+npm run dev
+```
+
+Backend:
+
+```bash
+cd backend
+python3 -m venv .venv
+.venv/bin/pip install -r requirements.txt
+cp .env.example .env
+.venv/bin/python manage.py migrate
+.venv/bin/python manage.py runserver
+```
+
+Database setup is separate and documented in `README.md`. Environment files
+must remain uncommitted.

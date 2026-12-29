@@ -1,0 +1,426 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Lesson Player — Introduction to Web Development — MyLearning</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'primary': '#0037B0',
+        'on-primary': '#FFFFFF',
+        'primary-container': '#1D4ED8',
+        'on-primary-container': '#FFFFFF',
+        'primary-tint': '#EFF4FF',
+        'on-primary-tint': '#002682',
+        'secondary': '#1E293B',
+        'on-secondary': '#FFFFFF',
+        'secondary-container': '#E2E8F0',
+        'on-secondary-container': '#1E293B',
+        'tertiary': '#006A61',
+        'on-tertiary': '#FFFFFF',
+        'tertiary-container': '#E0F2F1',
+        'on-tertiary-container': '#003732',
+        'warning': '#904D00',
+        'on-warning': '#FFFFFF',
+        'warning-container': '#FFEDE3',
+        'on-warning-container': '#4D2600',
+        'error': '#BA1A1A',
+        'on-error': '#FFFFFF',
+        'error-container': '#FFDAD6',
+        'on-error-container': '#690005',
+        'background': '#F8FAFC',
+        'on-background': '#0B1C30',
+        'surface': '#FFFFFF',
+        'surface-dim': '#E2E8F0',
+        'surface-bright': '#FFFFFF',
+        'surface-container-lowest': '#FFFFFF',
+        'surface-container-low': '#F8FAFC',
+        'surface-container': '#F1F5F9',
+        'surface-container-high': '#E2E8F0',
+        'surface-container-highest': '#CBD5E1',
+        'on-surface': '#0B1C30',
+        'surface-variant': '#F1F5F9',
+        'on-surface-variant': '#475569',
+        'outline': '#64748B',
+        'outline-variant': '#CBD5E1',
+        'inverse-surface': '#0B1C30',
+        'inverse-on-surface': '#F8FAFC',
+      },
+      borderRadius: {
+        'sm': '6px',
+        'DEFAULT': '8px',
+        'md': '12px',
+        'lg': '16px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '40px',
+        'page-margin': '24px',
+      },
+      fontFamily: {
+        'display': ['"Red Hat Display"', 'sans-serif'],
+        'headline': ['"Red Hat Display"', 'sans-serif'],
+        'title': ['"Commissioner"', 'sans-serif'],
+        'body': ['"Commissioner"', 'sans-serif'],
+        'label': ['"Commissioner"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '44px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['28px', { lineHeight: '36px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-md': ['22px', { lineHeight: '30px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'headline-sm': ['18px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-lg': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['16px', { lineHeight: '26px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['12px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '500' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.1px', fontWeight: '500' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'mono-md': ['13px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'mono-sm': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '200ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>.material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; } [hidden] { display: none !important; }</style>
+</head>
+<body class="bg-background text-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex bg-background" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <div id="sidebar-backdrop" class="fixed inset-0 bg-on-surface/40 z-30 lg:hidden hidden" onclick="toggleMobileSidebar()"></div>
+
+    <!-- App Sidebar (collapsed by default on Lesson Player to prioritize learning space) -->
+    <aside id="app-sidebar" class="fixed lg:sticky top-0 left-0 z-40 min-h-[1024px] w-[72px] bg-surface border-r border-outline-variant flex flex-col justify-between transition-all duration-surface-enter -translate-x-full lg:translate-x-0 shrink-0" data-stitch-vh="min-h-[1024px]===min-h-screen">
+      <div class="flex flex-col">
+        <div class="h-16 px-gutter-md flex items-center justify-between border-b border-surface-container-high">
+          <a href="../dashboard/Dashboard.html" class="flex items-center gap-2.5 overflow-hidden">
+            <div class="w-8 h-8 rounded bg-primary-container text-on-primary-container flex items-center justify-center shrink-0">
+              <span class="material-symbols-outlined text-[20px]">local_library</span>
+            </div>
+            <span data-design-text-token="headline-sm" class="sidebar-label hidden font-headline text-headline-sm text-on-surface whitespace-nowrap">MyLearning</span>
+          </a>
+        </div>
+
+        <nav aria-label="Main navigation" class="p-3 flex flex-col gap-1">
+          <a href="../dashboard/Dashboard.html" title="Dashboard" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[20px] shrink-0">dashboard</span>
+            <span data-design-text-token="label-lg" class="sidebar-label hidden font-label text-label-lg whitespace-nowrap">Dashboard</span>
+          </a>
+          <a href="../lesson-player/LessonPlayer.html" title="My Learning" aria-current="page" class="flex items-center gap-3 px-3 py-2.5 rounded bg-primary-tint text-primary font-medium transition-colors">
+            <span class="material-symbols-outlined text-[20px] shrink-0" style="font-variation-settings: &#39;FILL&#39; 1;">play_lesson</span>
+            <span data-design-text-token="label-lg" class="sidebar-label hidden font-label text-label-lg whitespace-nowrap">My Learning</span>
+          </a>
+          <a href="../pathways-listing/LearningPathways.html" title="Learning Pathways" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[20px] shrink-0">route</span>
+            <span data-design-text-token="label-lg" class="sidebar-label hidden font-label text-label-lg whitespace-nowrap">Learning Pathways</span>
+          </a>
+          <a href="../course-catalogue/CourseCatalogue.html" title="Courses" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[20px] shrink-0">menu_book</span>
+            <span data-design-text-token="label-lg" class="sidebar-label hidden font-label text-label-lg whitespace-nowrap">Courses</span>
+          </a>
+          <a href="../programmes-listing/AcademicProgrammes.html" title="Academic Programmes" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[20px] shrink-0">school</span>
+            <span data-design-text-token="label-lg" class="sidebar-label hidden font-label text-label-lg whitespace-nowrap">Academic Programmes</span>
+          </a>
+          <a href="../resource-library/ResourceLibrary.html" title="Resources" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[20px] shrink-0">folder_open</span>
+            <span data-design-text-token="label-lg" class="sidebar-label hidden font-label text-label-lg whitespace-nowrap">Resources</span>
+          </a>
+          <a href="../progress-analytics/ProgressAnalytics.html" title="Progress &amp; Analytics" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+            <span class="material-symbols-outlined text-[20px] shrink-0">insights</span>
+            <span data-design-text-token="label-lg" class="sidebar-label hidden font-label text-label-lg whitespace-nowrap">Progress &amp; Analytics</span>
+          </a>
+        </nav>
+      </div>
+
+      <div class="p-3 border-t border-surface-container-high flex flex-col gap-1">
+        <button type="button" onclick="toggleSidebarCollapse()" aria-label="Expand sidebar" class="hidden lg:flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+          <span id="collapse-icon" class="material-symbols-outlined text-[20px] shrink-0">left_panel_open</span>
+          <span data-design-text-token="label-lg" class="sidebar-label hidden font-label text-label-lg whitespace-nowrap">Collapse</span>
+        </button>
+        <a href="../settings/GeneralSettings.html" title="Settings" class="flex items-center gap-3 px-3 py-2.5 rounded text-on-surface-variant hover:bg-surface-container-low hover:text-on-surface transition-colors">
+          <span class="material-symbols-outlined text-[20px] shrink-0">settings</span>
+          <span data-design-text-token="label-lg" class="sidebar-label hidden font-label text-label-lg whitespace-nowrap">Settings</span>
+        </a>
+      </div>
+    </aside>
+
+    <div class="flex-1 min-w-0 flex flex-col">
+      <!-- Top Bar -->
+      <header class="sticky top-0 z-20 h-16 bg-surface border-b border-outline-variant px-gutter-md lg:px-gutter-lg flex items-center justify-between gap-gutter-md">
+        <div class="flex items-center gap-3 min-w-0">
+          <button type="button" onclick="toggleMobileSidebar()" aria-label="Open navigation" class="lg:hidden inline-flex items-center justify-center w-9 h-9 rounded text-on-surface-variant hover:bg-surface-container">
+            <span class="material-symbols-outlined text-[22px]">menu</span>
+          </button>
+          <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-body-sm text-on-surface-variant min-w-0">
+            <a href="../course-overview/CourseOverview.html" data-design-text-token="label-md" class="hidden sm:inline font-label text-label-md text-on-surface-variant hover:text-on-surface truncate">Introduction to Web Development</a>
+            <span class="hidden sm:inline-block material-symbols-outlined text-[16px] text-outline shrink-0">chevron_right</span>
+            <span data-design-text-token="label-md" class="font-label text-label-md text-on-surface font-medium whitespace-nowrap">3.2 Box Model</span>
+          </nav>
+        </div>
+
+        <div class="flex items-center gap-3 shrink-0">
+          <div class="inline-flex items-center gap-1 p-1 rounded bg-surface-container">
+            <button type="button" onclick="switchLessonMode(&#39;video&#39;)" id="btn-mode-video" class="px-2.5 py-1 rounded-sm bg-surface text-on-surface text-label-md font-label shadow-sm">Video</button>
+            <button type="button" onclick="switchLessonMode(&#39;reading&#39;)" id="btn-mode-reading" class="px-2.5 py-1 rounded-sm text-on-surface-variant text-label-md font-label hover:text-on-surface">Reading</button>
+          </div>
+          <a href="../settings/GeneralSettings.html" class="flex items-center gap-2 pl-2 border-l border-outline-variant">
+            <img src="images/image_1.png" alt="Maya Lin" class="w-8 h-8 rounded-full object-cover border border-outline-variant">
+          </a>
+        </div>
+      </header>
+
+      <!-- Two-Column Learning Layout -->
+      <div class="flex-1 grid grid-cols-1 xl:grid-cols-12">
+        <!-- Main Content Area -->
+        <main class="xl:col-span-8 p-gutter-md lg:p-gutter-lg flex flex-col gap-gutter-lg max-w-4xl w-full mx-auto">
+          <!-- Video Player Mode -->
+          <div id="mode-video" class="flex flex-col gap-gutter-md">
+            <div class="bg-inverse-surface rounded-lg overflow-hidden border border-outline-variant">
+              <div class="relative aspect-video bg-inverse-surface">
+                <img src="images/image_2.png" alt="Box Model Video Lesson" class="w-full h-full object-cover">
+                <div class="absolute inset-x-0 bottom-0 bg-inverse-surface/90 text-inverse-on-surface px-4 py-3 flex flex-col gap-2">
+                  <!-- Timeline -->
+                  <div class="w-full h-1.5 rounded-full bg-outline/40 cursor-pointer overflow-hidden">
+                    <div class="h-full bg-primary-container rounded-full" style="width: 42%"></div>
+                  </div>
+                  <!-- Controls -->
+                  <div class="flex items-center justify-between text-label-md">
+                    <div class="flex items-center gap-3">
+                      <button type="button" aria-label="Play or pause" class="hover:text-primary-tint"><span class="material-symbols-outlined text-[22px]">pause</span></button>
+                      <span class="font-mono text-mono-sm tabular-nums">09:14 / 22:00</span>
+                    </div>
+                    <div class="flex items-center gap-3">
+                      <button type="button" class="px-2 py-0.5 rounded bg-surface/15 text-label-sm font-mono">1.25x</button>
+                      <button type="button" aria-label="Toggle captions" class="hover:text-primary-tint"><span class="material-symbols-outlined text-[20px]">closed_caption</span></button>
+                      <button type="button" aria-label="Fullscreen" class="hover:text-primary-tint"><span class="material-symbols-outlined text-[20px]">fullscreen</span></button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Reading Lesson Mode (toggleable) -->
+          <div id="mode-reading" class="hidden bg-surface border border-outline-variant rounded-lg p-gutter-lg flex flex-col gap-4">
+            <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">Understanding the CSS Box Model</h2>
+            <p data-design-text-token="body-lg" class="font-body text-body-lg text-on-surface-variant max-w-prose">
+              Every element rendered in a web browser is represented as a rectangular box. The CSS Box Model defines how four concentric layers—content, padding, border, and margin—combine to determine an element&#39;s final dimensions and spacing.
+            </p>
+            <pre class="bg-surface-container p-4 rounded border border-outline-variant font-mono text-mono-md text-on-surface overflow-x-auto"><code>.card {
+  box-sizing: border-box;
+  width: 320px;
+  padding: 16px;
+  border: 1px solid #CBD5E1;
+  margin-bottom: 24px;
+}</code></pre>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant max-w-prose">
+              Setting <code class="font-mono text-mono-sm bg-surface-container px-1.5 py-0.5 rounded">box-sizing: border-box</code> ensures that padding and borders are included inside the declared width rather than expanding the element outward.
+            </p>
+          </div>
+
+          <!-- Lesson Header & Actions -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-gutter-md pb-gutter-md border-b border-outline-variant">
+            <div class="flex flex-col gap-1">
+              <span data-design-text-token="label-md" class="font-label text-label-md text-primary">Section 3: CSS Fundamentals</span>
+              <h1 data-design-text-token="headline-md" class="font-headline text-headline-md text-on-surface">3.2 The CSS Box Model</h1>
+            </div>
+            <button id="complete-btn" type="button" onclick="toggleComplete()" class="inline-flex items-center justify-center gap-2 px-gutter-md py-2.5 rounded bg-primary-container text-on-primary-container hover:bg-primary transition-colors duration-state-change shrink-0">
+              <span class="material-symbols-outlined text-[18px]">check_circle</span>
+              <span id="complete-label" data-design-text-token="label-lg" class="font-label text-label-lg">Mark as completed</span>
+            </button>
+          </div>
+
+          <!-- Lesson Description & Objectives -->
+          <section class="grid grid-cols-1 md:grid-cols-2 gap-gutter-md">
+            <div class="bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col gap-2">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Lesson overview</h2>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-on-surface-variant">
+                Explore how browsers calculate element widths and heights using content, padding, borders, and margins, and why <code class="font-mono text-mono-sm">border-box</code> prevents layout overflow.
+              </p>
+            </div>
+            <div class="bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col gap-2">
+              <h2 data-design-text-token="title-md" class="font-title text-title-md text-on-surface">Learning objectives</h2>
+              <ul class="text-body-sm text-on-surface-variant flex flex-col gap-1.5">
+                <li>• Distinguish padding from margin in component spacing.</li>
+                <li>• Inspect box dimensions in browser DevTools.</li>
+              </ul>
+            </div>
+          </section>
+
+          <!-- Lesson Notes Area -->
+          <section class="bg-surface border border-outline-variant rounded-md p-gutter-md flex flex-col gap-2">
+            <div class="flex items-center justify-between">
+              <label for="lesson-notes" data-design-text-token="title-md" class="font-title text-title-md text-on-surface">My lesson notes</label>
+              <span data-design-text-token="body-sm" class="font-body text-body-sm text-on-surface-variant">Saved automatically</span>
+            </div>
+            <textarea id="lesson-notes" rows="3" placeholder="Jot down key takeaways or timestamps..." class="w-full p-3 rounded bg-surface-container-low border border-outline-variant text-body-md text-on-surface placeholder:text-outline focus:bg-surface focus:border-primary focus:ring-1 focus:ring-primary">Remember: always apply box-sizing: border-box globally so padding never breaks grid column widths.</textarea>
+          </section>
+
+          <!-- Previous / Next Navigation -->
+          <div class="flex items-center justify-between pt-2">
+            <a href="../course-overview/CourseOverview.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-surface border border-outline-variant text-label-lg text-on-surface hover:bg-surface-container-low transition-colors">
+              <span class="material-symbols-outlined text-[18px]">arrow_back</span>
+              <span>3.1 CSS Selectors</span>
+            </a>
+            <a href="../quiz-interface/QuizInterface.html" class="inline-flex items-center gap-1.5 px-4 py-2 rounded bg-surface border border-outline-variant text-label-lg text-primary hover:bg-primary-tint transition-colors">
+              <span>Next: 3.3 Flexbox</span>
+              <span class="material-symbols-outlined text-[18px]">arrow_forward</span>
+            </a>
+          </div>
+        </main>
+
+        <!-- Curriculum Sidebar -->
+        <aside class="xl:col-span-4 bg-surface border-t xl:border-t-0 xl:border-l border-outline-variant p-gutter-md flex flex-col gap-4">
+          <div class="flex items-center justify-between pb-2 border-b border-surface-container-high">
+            <h2 data-design-text-token="title-lg" class="font-title text-title-lg text-on-surface">Course curriculum</h2>
+            <span data-design-text-token="label-sm" class="font-label text-label-sm text-primary tabular-nums">58% complete</span>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <!-- Section 1 -->
+            <div class="border border-surface-container-high rounded">
+              <button type="button" onclick="toggleCurriculum(&#39;c-1&#39;)" class="w-full px-3 py-2.5 flex items-center justify-between text-left bg-surface-container-low">
+                <span class="text-label-md font-semibold text-on-surface">1. Intro to Web Development</span>
+                <span class="material-symbols-outlined text-[18px] text-tertiary">check_circle</span>
+              </button>
+              <div id="c-1" class="hidden divide-y divide-surface-container-high text-body-sm">
+                <a href="#" class="px-3 py-2 flex items-center gap-2 text-on-surface-variant hover:bg-surface-container-low"><span class="material-symbols-outlined text-[16px] text-tertiary">check_circle</span><span>1.1 What is Web Development?</span></a>
+                <a href="#" class="px-3 py-2 flex items-center gap-2 text-on-surface-variant hover:bg-surface-container-low"><span class="material-symbols-outlined text-[16px] text-tertiary">check_circle</span><span>1.2 How the Web Works</span></a>
+              </div>
+            </div>
+
+            <!-- Section 2 -->
+            <div class="border border-surface-container-high rounded">
+              <button type="button" onclick="toggleCurriculum(&#39;c-2&#39;)" class="w-full px-3 py-2.5 flex items-center justify-between text-left bg-surface-container-low">
+                <span class="text-label-md font-semibold text-on-surface">2. HTML Fundamentals</span>
+                <span class="material-symbols-outlined text-[18px] text-tertiary">check_circle</span>
+              </button>
+              <div id="c-2" class="hidden divide-y divide-surface-container-high text-body-sm">
+                <a href="#" class="px-3 py-2 flex items-center gap-2 text-on-surface-variant hover:bg-surface-container-low"><span class="material-symbols-outlined text-[16px] text-tertiary">check_circle</span><span>2.1 HTML Document Structure</span></a>
+                <a href="#" class="px-3 py-2 flex items-center gap-2 text-on-surface-variant hover:bg-surface-container-low"><span class="material-symbols-outlined text-[16px] text-tertiary">check_circle</span><span>2.3 Forms &amp; Semantic HTML</span></a>
+              </div>
+            </div>
+
+            <!-- Section 3 (Expanded) -->
+            <div class="border border-primary rounded overflow-hidden">
+              <button type="button" onclick="toggleCurriculum(&#39;c-3&#39;)" class="w-full px-3 py-2.5 flex items-center justify-between text-left bg-primary-tint/50">
+                <span class="text-label-md font-semibold text-on-surface">3. CSS Fundamentals</span>
+                <span class="material-symbols-outlined text-[18px] text-primary">expand_less</span>
+              </button>
+              <div id="c-3" class="divide-y divide-surface-container-high text-body-sm">
+                <a href="#" class="px-3 py-2.5 flex items-center justify-between text-on-surface-variant hover:bg-surface-container-low">
+                  <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-tertiary">check_circle</span><span>3.1 CSS Selectors</span></span>
+                  <span class="tabular-nums text-label-sm">18m</span>
+                </a>
+                <a href="#" class="px-3 py-2.5 flex items-center justify-between bg-primary-tint text-primary font-semibold">
+                  <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px]">play_circle</span><span>3.2 Box Model</span></span>
+                  <span class="tabular-nums text-label-sm">22m</span>
+                </a>
+                <a href="#" class="px-3 py-2.5 flex items-center justify-between text-on-surface hover:bg-surface-container-low">
+                  <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-outline">article</span><span>3.3 Flexbox</span></span>
+                  <span class="tabular-nums text-label-sm">25m</span>
+                </a>
+                <a href="../quiz-interface/QuizInterface.html" class="px-3 py-2.5 flex items-center justify-between text-on-surface hover:bg-surface-container-low">
+                  <span class="flex items-center gap-2"><span class="material-symbols-outlined text-[16px] text-primary">quiz</span><span>CSS &amp; Layout Quiz</span></span>
+                  <span class="text-label-sm text-primary">Quiz</span>
+                </a>
+              </div>
+            </div>
+
+            <!-- Section 4 -->
+            <div class="border border-surface-container-high rounded">
+              <button type="button" onclick="toggleCurriculum(&#39;c-4&#39;)" class="w-full px-3 py-2.5 flex items-center justify-between text-left bg-surface-container-low">
+                <span class="text-label-md font-semibold text-on-surface">4. JavaScript Fundamentals</span>
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant">expand_more</span>
+              </button>
+              <div id="c-4" class="hidden divide-y divide-surface-container-high text-body-sm">
+                <a href="#" class="px-3 py-2 flex items-center gap-2 text-on-surface-variant"><span class="material-symbols-outlined text-[16px] text-outline">radio_button_unchecked</span><span>4.1 Variables &amp; Data Types</span></a>
+              </div>
+            </div>
+
+            <!-- Section 5 -->
+            <div class="border border-surface-container-high rounded">
+              <button type="button" onclick="toggleCurriculum(&#39;c-5&#39;)" class="w-full px-3 py-2.5 flex items-center justify-between text-left bg-surface-container-low">
+                <span class="text-label-md font-semibold text-on-surface">5. Practical Project</span>
+                <span class="material-symbols-outlined text-[18px] text-on-surface-variant">expand_more</span>
+              </button>
+              <div id="c-5" class="hidden divide-y divide-surface-container-high text-body-sm">
+                <a href="../assignment-interface/AssignmentInterface.html" class="px-3 py-2 flex items-center gap-2 text-on-surface-variant"><span class="material-symbols-outlined text-[16px] text-warning">assignment</span><span>Portfolio Website</span></a>
+              </div>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function toggleSidebarCollapse() {
+      const sidebar = document.getElementById('app-sidebar');
+      const icon = document.getElementById('collapse-icon');
+      const labels = document.querySelectorAll('.sidebar-label');
+      const isCollapsed = sidebar.classList.contains('w-[72px]');
+      sidebar.classList.toggle('w-[72px]', !isCollapsed);
+      sidebar.classList.toggle('w-64', isCollapsed);
+      labels.forEach(el => el.classList.toggle('hidden', !isCollapsed));
+      icon.textContent = isCollapsed ? 'left_panel_close' : 'left_panel_open';
+    }
+    function toggleMobileSidebar() {
+      document.getElementById('app-sidebar').classList.toggle('-translate-x-full');
+      document.getElementById('sidebar-backdrop').classList.toggle('hidden');
+    }
+    function switchLessonMode(mode) {
+      document.getElementById('mode-video').classList.toggle('hidden', mode !== 'video');
+      document.getElementById('mode-reading').classList.toggle('hidden', mode !== 'reading');
+      document.getElementById('btn-mode-video').className = mode === 'video' ? 'px-2.5 py-1 rounded-sm bg-surface text-on-surface text-label-md font-label shadow-sm' : 'px-2.5 py-1 rounded-sm text-on-surface-variant text-label-md font-label hover:text-on-surface';
+      document.getElementById('btn-mode-reading').className = mode === 'reading' ? 'px-2.5 py-1 rounded-sm bg-surface text-on-surface text-label-md font-label shadow-sm' : 'px-2.5 py-1 rounded-sm text-on-surface-variant text-label-md font-label hover:text-on-surface';
+    }
+    function toggleComplete() {
+      const btn = document.getElementById('complete-btn');
+      const label = document.getElementById('complete-label');
+      const done = label.textContent === 'Completed';
+      label.textContent = done ? 'Mark as completed' : 'Completed';
+      btn.classList.toggle('bg-tertiary', !done);
+      btn.classList.toggle('bg-primary-container', done);
+    }
+    function toggleCurriculum(id) {
+      document.getElementById(id).classList.toggle('hidden');
+    }
+  </script>
+
+
+</body></html>

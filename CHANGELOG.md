@@ -1,0 +1,81 @@
+# Changelog
+
+All significant MyLearning architecture and implementation changes are recorded here.
+
+## Phase 0 — Architecture and project planning
+
+Date: 2026-12-29
+
+### Added
+
+- Created `README.md` with project overview and future installation/run plans.
+- Created `PROJECT_PROGRESS.md` to define development phases and the approval checkpoint.
+- Created `ARCHITECTURE.md` with frontend, backend, API, database, and hierarchy architecture.
+- Created `DATABASE_DESIGN.md` with proposed entities and reusable course relationships.
+- Created `DEVELOPMENT_GUIDE.md` with development, testing, Git, naming, and documentation conventions.
+- Retained `STITCH_DESIGN_AUDIT.md` as the design implementation reference.
+
+### Inspected
+
+- 14 exported HTML screens.
+- 34 PNG asset files.
+- 14 full-page PNG previews.
+- `mylearning_design_system.md`.
+- Existing HTML, Tailwind configuration, inline JavaScript, routes, and asset references.
+
+### Decisions
+
+- Frontend stack: React, TypeScript, and Vite.
+- Styling: locally installed Tailwind CSS.
+- Backend stack: Python and Django REST Framework.
+- Database: PostgreSQL.
+- API communication: REST/JSON.
+- Progress will remain learner-specific and separate from canonical course content.
+- Courses will be reusable through join entities.
+- Academic programme hierarchies will use parent-child nodes rather than fixed qualification levels.
+
+### Constraints
+
+- No React application was created.
+- No Django application was created.
+- No dependencies were installed.
+- No database migrations or tables were created.
+- No files inside `design/` were modified or deleted.
+- Phase 0 is awaiting approval before Phase 1.
+
+## Phase 1 — Project foundation
+
+Date: 2026-12-29
+
+### Added
+
+- Added `frontend/` as a React, TypeScript, Vite, and Tailwind application.
+- Added React Router foundation routes and a Phase 1 application layout.
+- Added locally configured Stitch design tokens and fonts.
+- Added typed API client and backend health hook.
+- Added frontend Vitest, Testing Library, lint, format, and build scripts.
+- Added `backend/` as a Django REST Framework project.
+- Added the `health` Django application and `/api/health/` endpoint.
+- Added environment-based Django settings and CORS configuration.
+- Added PostgreSQL database configuration and local database setup.
+- Added `docs/`, `.gitignore`, frontend/backend environment examples,
+  package lockfiles, npm dependencies, and Python requirements.
+
+### Verification
+
+- PostgreSQL accepts connections and the `mylearning` database is reachable.
+- Django system checks pass.
+- Django migrations apply successfully.
+- Backend test suite passes.
+- Frontend tests pass.
+- Frontend lint passes.
+- Frontend production build passes.
+- Vite responds on port 5173.
+- Django health endpoint responds with HTTP success.
+
+### Restrictions respected
+
+- No Stitch files were modified.
+- No course, pathway, programme, quiz, assignment, or progress business models
+  were created.
+- No production redesign or domain UI implementation was added.

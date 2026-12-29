@@ -1,0 +1,71 @@
+@import url("https://fonts.googleapis.com/css2?family=Commissioner:wght@400;500;600&family=Red+Hat+Display:wght@600;700&family=Red+Hat+Mono:wght@400;500&display=swap");
+@import "tailwindcss";
+
+@theme {
+  --color-primary: #0037b0;
+  --color-on-primary: #ffffff;
+  --color-primary-container: #1d4ed8;
+  --color-primary-tint: #eff4ff;
+  --color-on-primary-tint: #002682;
+  --color-secondary: #1e293b;
+  --color-on-secondary: #ffffff;
+  --color-secondary-container: #e2e8f0;
+  --color-on-secondary-container: #1e293b;
+  --color-tertiary: #006a61;
+  --color-on-tertiary: #ffffff;
+  --color-tertiary-container: #e0f2f1;
+  --color-on-tertiary-container: #003732;
+  --color-warning: #904d00;
+  --color-warning-container: #ffede3;
+  --color-error: #ba1a1a;
+  --color-error-container: #ffdad6;
+  --color-background: #f8fafc;
+  --color-on-background: #0b1c30;
+  --color-surface: #ffffff;
+  --color-surface-container-low: #f8fafc;
+  --color-surface-container: #f1f5f9;
+  --color-surface-container-high: #e2e8f0;
+  --color-on-surface: #0b1c30;
+  --color-on-surface-variant: #475569;
+  --color-outline: #64748b;
+  --color-outline-variant: #cbd5e1;
+
+  --font-display: "Red Hat Display", sans-serif;
+  --font-headline: "Red Hat Display", sans-serif;
+  --font-title: "Commissioner", sans-serif;
+  --font-body: "Commissioner", sans-serif;
+  --font-label: "Commissioner", sans-serif;
+  --font-mono: "Red Hat Mono", monospace;
+
+  --text-headline-lg: 28px;
+  --text-headline-md: 22px;
+  --text-headline-sm: 18px;
+  --text-title-md: 14px;
+  --text-title-lg: 16px;
+  --text-body-md: 14px;
+  --text-body-sm: 12px;
+  --text-label-md: 12px;
+  --radius-sm: 6px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+}
+
+:root {
+  font-family: "Commissioner", sans-serif;
+  color: #0b1c30;
+  background: #f8fafc;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  min-width: 320px;
+  min-height: 100vh;
+}
