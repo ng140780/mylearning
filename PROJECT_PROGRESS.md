@@ -6,6 +6,8 @@
 
 Status: **Implementation complete — awaiting approval before Phase 3**
 
+Phase 2 Git checkpoint: `333ba7a feat: implement Phase 2 design shell and navigation`
+
 No application implementation will begin until the Phase 0 documents and architecture are reviewed and approved.
 
 ## Development phases
