@@ -242,3 +242,46 @@ React course pages use typed API services. Loading, error and empty states are
 rendered in the same page shell. Canonical lesson content is represented by
 ordered JSON content blocks, allowing text, headings, code, images and future
 block types without storing HTML fragments.
+
+## Phase 4 implementation
+
+The `pathways` and `programmes` Django apps add independent ways to organize
+canonical courses:
+
+- `LearningPathway` owns pathway metadata and links to courses through
+  `PathwayCourse`. The join row owns sequence, required/optional status, and an
+  optional `PathwayStage`; course records and lesson content are not copied.
+- `AcademicProgramme` owns qualification metadata. `ProgrammeNode` is a
+  self-referencing parent-child hierarchy with a configurable `node_type`,
+  display label, and order. The hierarchy is not restricted to a set number of
+  levels or academic vocabulary.
+- `ProgrammeNodeCourse` links an existing course to the relevant programme
+  node and stores order for that particular relationship.
+
+Django serializers validate API input; viewsets own catalogue filters and
+relationship actions; focused service logic moves nodes while preserving
+sibling-order constraints. Node validation rejects a parent from another
+programme and rejects self/descendant cycles. Database uniqueness constraints
+protect relationship pairs and sibling/link ordering when API validation is
+bypassed.
+
+The API is under `/api/pathways/` and `/api/programmes/`. Catalogues use DRF
+pagination, search, ordering, and filters. Relationship changes are explicit
+actions so course reuse and ordering remain visible in API behavior.
+
+React owns forms and interaction state for pathway and programme pages. The
+programme editor loads the nested structure and existing course catalogue,
+then submits node and course-link mutations. Django remains authoritative for
+hierarchy validation and persistence. Loading, error, and empty states are
+handled in the routed pages.
+
+The sample content command creates demonstration pathways and two different
+programme hierarchies. It never creates or duplicates a course. When no
+Python-specific course exists, the Python pathway is intentionally left
+without a course link instead of associating unrelated web-development
+content.
+
+Learner progress is still not implemented. Future progress should refer to a
+learner and canonical course/lesson, with pathway/programme context modeled
+separately where needed; it must not be stored on course, pathway, programme,
+or node content records.

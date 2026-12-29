@@ -22,6 +22,8 @@ INSTALLED_APPS = [
     'corsheaders',
     'health',
     'courses',
+    'pathways',
+    'programmes',
 ]
 
 MIDDLEWARE = [

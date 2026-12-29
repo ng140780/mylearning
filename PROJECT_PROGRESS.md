@@ -2,14 +2,16 @@
 
 ## Current phase
 
-**Phase 3: Core course domain and learning experience**
+**Phase 4: Learning pathways and academic programmes**
 
-Status: **Implementation complete — awaiting approval before Phase 4**
+Status: **Implementation complete — awaiting approval before Phase 5**
 
 Phase 2 Git checkpoint: `333ba7a feat: implement Phase 2 design shell and navigation`
 Phase 3 Git checkpoint: `b18e210 feat: implement Phase 3 course management and learning experience`
 
-No application implementation will begin until the Phase 0 documents and architecture are reviewed and approved.
+Phase 4 implementation and verification are complete. The requested Git
+checkpoint is included with this phase. The original `design/` exports remain
+unchanged.
 
 ## Development phases
 
@@ -88,14 +90,29 @@ No application implementation will begin until the Phase 0 documents and archite
 - Added repeatable `load_sample_course` management command.
 - Loaded the 5-section, 14-lesson demonstration course locally.
 - Added 9 backend course/health tests and 22 frontend route/component tests.
+- Added the `pathways` and `programmes` Django applications and initial migrations.
+- Added pathway, optional stage, course-link, programme, hierarchical node, and
+  programme-node course-link models with ordering constraints and reuse of
+  canonical course rows.
+- Added searchable, filterable, paginated pathway/programme catalogues and
+  APIs for CRUD, course association, and reordering.
+- Added cross-programme parent validation and prevention of programme-node
+  cycles.
+- Added frontend pathway catalogue/detail, programme catalogue/detail, and
+  nested structure editor screens using existing shared UI components.
+- Added pathway stage management and ordering; added course assignment,
+  removal, and ordering in pathway and programme structures.
+- Added `load_phase4_samples`, an idempotent command for two pathways and
+  differently structured Bachelor and Diploma programmes.
+- Added focused pathway/programme API, hierarchy, course reuse, ordering,
+  cycle-prevention, and sample-command tests.
 
 ## Pending tasks
 
-- Approve the completed Phase 3 course system.
-- Implement authentication decisions when they become part of a later approved phase.
-- Implement learning pathway models and API.
-- Implement academic programme hierarchy models and API.
-- Implement quizzes, assignments and assessments.
+- Review and approve Phase 4 before any Phase 5 implementation.
+- Phase 5: implement quizzes, assignments, projects, assessments, and learner
+  progress tracking only after approval.
+- Authentication and multi-user permissions remain future architecture work.
 
 ## Known issues
 
@@ -106,8 +123,10 @@ No application implementation will begin until the Phase 0 documents and archite
 - Search, lesson completion, quiz answers, notes, and hierarchy edits do not persist.
 - The stitch export has no authentication or API integration.
 - The component sticker sheet described in the design system is missing.
-- Pathway and programme domains remain outside Phase 3.
-- Quiz, assignment and full progress tracking remain outside Phase 3.
+- The sample database contains a web-development course but no Python course;
+  therefore the Python learning pathway intentionally has no course links.
+- Quiz, assignment, project, assessment, and full progress tracking remain
+  outside Phase 4.
 - The sample Box Model lesson has no real video URL and displays a clearly
   marked placeholder state.
 - Mobile browser visual verification should be repeated after real asset and
@@ -115,11 +134,10 @@ No application implementation will begin until the Phase 0 documents and archite
 
 ## Next steps
 
-1. Obtain approval to proceed beyond Phase 3.
-2. Create and push the Phase 3 Git checkpoint.
-3. Implement learning pathways in Phase 4.
-4. Keep course content canonical and reusable.
+1. Review the Phase 4 implementation and verification results.
+2. Approve Phase 5 before any further application functionality is started.
+3. Keep course content canonical and reusable in all later domains.
 
 ## Approval checkpoint
 
-**Do not start Phase 4 until the Phase 3 course system is approved.**
+**Phase 4 is complete. Do not start Phase 5 until the user approves.**

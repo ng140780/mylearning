@@ -36,10 +36,10 @@ Phase 0 has produced planning documents at the project root:
 
 The `design/` directory is the read-only visual source for implementation. It contains 14 HTML screen exports, PNG previews, and local PNG assets.
 
-## Phase 1 foundation setup
+## Running the application
 
-The React and Django foundations are created. Application domain functionality
-is intentionally not implemented.
+The frontend and backend foundations are implemented. Start PostgreSQL and
+configure the environment files before launching the two application servers.
 
 ```bash
 # Frontend
@@ -146,9 +146,49 @@ cd backend
 .venv/bin/python manage.py load_sample_course
 ```
 
+## Phase 4 pathway and programme APIs
+
+Learning pathways refer to existing course records through an ordered join
+entity. Optional stages group pathway courses without changing canonical
+course content. Academic programmes use configurable, unlimited-depth
+parent-child nodes; each node can reference reusable courses.
+
+Key endpoints include:
+
+- `GET|POST /api/pathways/`
+- `GET|PATCH|DELETE /api/pathways/{slug}/`
+- `GET|POST /api/pathways/{slug}/courses/`
+- `POST /api/pathways/{slug}/reorder-courses/`
+- `POST /api/pathways/{slug}/reorder-stages/`
+- `GET|POST /api/programmes/`
+- `GET|PATCH|DELETE /api/programmes/{slug}/`
+- `GET|POST|PATCH|DELETE /api/programmes/nodes/`
+- `POST /api/programmes/{slug}/reorder-nodes/`
+- `GET|POST /api/programmes/nodes/{id}/courses/`
+- `POST /api/programmes/nodes/{id}/reorder-courses/`
+
+List endpoints support DRF pagination, search, ordering, and domain filters.
+Archived records are omitted from the default catalogues, but can still be
+retrieved by slug and restored.
+
+Load repeatable pathway and programme examples after the course sample has
+been loaded:
+
+```bash
+cd backend
+.venv/bin/python manage.py load_phase4_samples
+```
+
+The command does not create courses. If a Python course is not available, the
+Python pathway remains unlinked rather than reusing unrelated web-development
+content.
+
 ## Current status
 
-Phase 2 design-system and application-shell implementation is complete and
-awaits approval before Phase 3. Reusable placeholder routes preserve the Stitch
-navigation, but no course, pathway, programme, quiz, assignment, or
-learner-progress functionality has been implemented.
+**Phase 4 — Learning pathways and academic programmes: implemented; awaiting
+approval before Phase 5.**
+
+Completed screens include the pathway catalogue and detail, programme
+catalogue and detail, and a nested programme structure editor. Course
+relationships reuse canonical course records. Quizzes, assignments, projects,
+assessments, and learner progress remain outside the approved scope.

@@ -5,12 +5,13 @@ import { ScreenPlaceholderPage } from "./pages/ScreenPlaceholderPage";
 import { CourseCataloguePage } from "./pages/CourseCataloguePage";
 import { CourseOverviewPage } from "./pages/CourseOverviewPage";
 import { LessonPlayerPage } from "./pages/LessonPlayerPage";
+import { PathwaysPage } from "./pages/PathwaysPage";
+import { PathwayDetailPage } from "./pages/PathwayDetailPage";
+import { ProgrammesPage } from "./pages/ProgrammesPage";
+import { ProgrammeDetailPage } from "./pages/ProgrammeDetailPage";
+import { ProgrammeEditorPage } from "./pages/ProgrammeEditorPage";
 
-/**
- * Phase 2 establishes every Stitch route while leaving domain behaviour for
- * later phases. Route parameters are retained so detail and editor pages can
- * later replace placeholder content without changing navigation ownership.
- */
+/** Keep routed domain pages inside the same responsive Stitch application shell. */
 function App() {
   return (
     <Routes>
@@ -21,19 +22,16 @@ function App() {
         <Route path="/courses/:courseId" element={<CourseOverviewPage />} />
         <Route path="/learning" element={<ScreenPlaceholderPage />} />
         <Route path="/lessons/:lessonId" element={<LessonPlayerPage />} />
-        <Route path="/pathways" element={<ScreenPlaceholderPage />} />
-        <Route
-          path="/pathways/:pathwayId"
-          element={<ScreenPlaceholderPage />}
-        />
-        <Route path="/programmes" element={<ScreenPlaceholderPage />} />
+        <Route path="/pathways" element={<PathwaysPage />} />
+        <Route path="/pathways/:pathwayId" element={<PathwayDetailPage />} />
+        <Route path="/programmes" element={<ProgrammesPage />} />
         <Route
           path="/programmes/:programmeId"
-          element={<ScreenPlaceholderPage />}
+          element={<ProgrammeDetailPage />}
         />
         <Route
           path="/programmes/:programmeId/editor"
-          element={<ScreenPlaceholderPage />}
+          element={<ProgrammeEditorPage />}
         />
         <Route path="/quizzes/:quizId" element={<ScreenPlaceholderPage />} />
         <Route

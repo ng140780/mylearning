@@ -283,6 +283,62 @@ No learner or completion foreign key is placed on these canonical models.
 Learner progress will later link learner and lesson/course records outside this
 course hierarchy.
 
+## Phase 4 pathway and programme models
+
+### LearningPathway
+
+Implemented fields:
+
+- `title`, unique `slug`, `description`, and `short_description`
+- Optional `thumbnail`
+- JSON `learning_objectives`
+- `difficulty` and estimated duration in minutes
+- `publication_status` (`draft`, `published`, or `archived`)
+- Creation and update timestamps
+
+### PathwayStage and PathwayCourse
+
+`PathwayStage` is an optional named, ordered grouping owned by one pathway.
+`PathwayCourse` links one existing `Course` to one pathway and stores its
+display order, required flag, and optional stage. A unique constraint prevents
+the same course from appearing twice in one pathway, while allowing that same
+course to appear in other pathways.
+
+### AcademicProgramme
+
+Implemented qualification metadata includes title, unique slug, description,
+configurable qualification type, JSON learning objectives, duration in
+months, publication status, and timestamps.
+
+### ProgrammeNode
+
+Each node belongs to one programme and optionally references a parent node.
+It stores a configurable `title`, `node_type`, description, and sibling order.
+The adjacency-list relationship allows arbitrary hierarchy depth and does not
+assume fixed year/semester/module levels. Validation ensures that parent and
+child are in the same programme and prevents a node from becoming its own
+ancestor.
+
+Root sibling order and child sibling order each have database uniqueness
+constraints. Reorder operations temporarily move existing sibling positions
+out of the active range before assigning the requested sequence, avoiding
+transient uniqueness collisions.
+
+### ProgrammeNodeCourse
+
+This join row references one canonical course from one programme node and
+stores its order within that node. A unique pair constraint prevents duplicate
+course links to the same node; a course remains reusable in other nodes and
+programmes.
+
+### Progress connection (deferred)
+
+Phase 4 adds no learner progress columns. A later progress table should
+reference the learner and canonical course or lesson. If a learner's route
+through a pathway or programme matters, store that context as a separate
+relationship on the learner-progress record rather than copying course
+completion into `PathwayCourse` or `ProgrammeNodeCourse`.
+
 ### LearnerCourseProgress
 
 Important fields:

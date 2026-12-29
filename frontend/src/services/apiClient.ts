@@ -29,3 +29,32 @@ export async function getJson<TResponse>(
 
   return (await response.json()) as TResponse;
 }
+
+/**
+ * Mutation requests share the same backend origin and explicit JSON handling
+ * as reads, keeping form components independent from fetch details.
+ */
+export async function requestJson<TResponse>(
+  path: string,
+  method: "POST" | "PATCH" | "PUT" | "DELETE",
+  body?: unknown,
+): Promise<TResponse> {
+  const response = await fetch(`${apiBaseUrl}${path}`, {
+    method,
+    headers: {
+      Accept: "application/json",
+      ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+    },
+    ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+  });
+  if (!response.ok) {
+    const detail = await response.json().catch(() => null);
+    throw new Error(
+      typeof detail?.detail === "string"
+        ? detail.detail
+        : `API request failed with status ${response.status}`,
+    );
+  }
+  if (response.status === 204) return undefined as TResponse;
+  return (await response.json()) as TResponse;
+}

@@ -78,6 +78,67 @@ vi.stubGlobal(
         }),
       };
     }
+    if (url.includes("/api/pathways/frontend-developer")) {
+      return {
+        ok: true,
+        json: async () => ({
+          id: 1,
+          title: "Frontend Developer",
+          slug: "frontend-developer",
+          description: "A frontend learning journey.",
+          short_description: "Learn frontend development.",
+          thumbnail: null,
+          thumbnail_url: null,
+          learning_objectives: [],
+          difficulty: "beginner",
+          estimated_duration: 0,
+          publication_status: "published",
+          course_count: 0,
+          stages: [],
+          course_links: [],
+        }),
+      };
+    }
+    if (url.includes("/api/pathways/")) {
+      return {
+        ok: true,
+        json: async () => ({
+          count: 0,
+          next: null,
+          previous: null,
+          results: [],
+        }),
+      };
+    }
+    if (url.includes("/api/programmes/bsc-computer-science")) {
+      return {
+        ok: true,
+        json: async () => ({
+          id: 1,
+          title: "Bachelor of Computer Science",
+          slug: "bsc-computer-science",
+          description: "A flexible sample programme.",
+          qualification_type: "Bachelor",
+          learning_objectives: [],
+          duration: 36,
+          publication_status: "published",
+          node_count: 0,
+          course_count: 0,
+          structure: [],
+        }),
+      };
+    }
+    if (url.includes("/api/programmes/")) {
+      return {
+        ok: true,
+        json: async () => ({
+          count: 0,
+          next: null,
+          previous: null,
+          results: [],
+        }),
+      };
+    }
     if (url.includes("/api/courses/")) {
       return {
         ok: true,
@@ -104,7 +165,7 @@ function renderRoute(route: string) {
   );
 }
 
-describe("Phase 2 application shell", () => {
+describe("MyLearning application routes and shell", () => {
   it.each([
     ["/dashboard", "Dashboard"],
     ["/courses", "Course catalogue"],
@@ -115,10 +176,10 @@ describe("Phase 2 application shell", () => {
     ["/learning", "My learning"],
     ["/lessons/1", "Test Lesson"],
     ["/pathways", "Learning pathways"],
-    ["/pathways/frontend-developer", "Learning pathways"],
+    ["/pathways/frontend-developer", "Frontend Developer"],
     ["/programmes", "Academic programmes"],
-    ["/programmes/bsc-computer-science", "Academic programmes"],
-    ["/programmes/bsc-computer-science/editor", "Academic programmes"],
+    ["/programmes/bsc-computer-science", "Bachelor of Computer Science"],
+    ["/programmes/bsc-computer-science/editor", "Structure editor"],
     ["/quizzes/css-layout", "Quiz interface"],
     ["/assignments/personal-portfolio", "Assignment & project"],
     ["/resources", "Resource library"],
@@ -126,14 +187,8 @@ describe("Phase 2 application shell", () => {
     ["/settings", "General settings"],
   ])("renders the %s route", async (route, heading) => {
     renderRoute(route);
-    if (route.includes("/courses/") || route.includes("/lessons/")) {
-      expect(
-        await screen.findByRole("heading", { name: heading, level: 1 }),
-      ).toBeInTheDocument();
-      return;
-    }
     expect(
-      screen.getByRole("heading", { name: heading, level: 1 }),
+      await screen.findByRole("heading", { name: heading, level: 1 }),
     ).toBeInTheDocument();
   });
 

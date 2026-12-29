@@ -188,9 +188,10 @@ Future implementation should include:
 - Text alternatives for visual progress data.
 - ARIA attributes only where native HTML semantics are insufficient.
 
-## Stop point
+## Approval boundary
 
-Do not begin dependency installation or implementation until Phase 0 approval is given.
+Phase 0 planning was approved before implementation began. Phase 4 is the
+current completed phase; do not begin Phase 5 until the user approves it.
 
 ## Phase 1 startup
 
@@ -261,3 +262,48 @@ Frontend course data uses `src/types/course.ts` and
 `src/services/courseService.ts`. Course pages must handle loading, API error,
 and empty response states. Do not add learner completion fields to canonical
 course or lesson components.
+
+## Phase 4 pathway and programme development
+
+The `pathways` and `programmes` apps are separate because pathway sequence and
+academic qualification structure are distinct ways to reuse course content.
+Never add course copies to either app; create or update the appropriate join
+row instead.
+
+Programme hierarchy changes must preserve these invariants:
+
+- Every parent and child node belongs to the same programme.
+- A node cannot be nested below itself or one of its descendants.
+- Reordering covers the complete sibling set and preserves unique positions.
+- The hierarchy remains configurable; do not add fixed Year/Semester/Module
+  columns or assumptions.
+
+Use the API through the React services in `frontend/src/services/`. Route
+components should render loading, error, empty, and post-mutation states, and
+the backend must repeat validation rather than trusting browser checks.
+
+Load repeatable demonstration data after the sample course:
+
+```bash
+cd backend
+.venv/bin/python manage.py load_sample_course
+.venv/bin/python manage.py load_phase4_samples
+```
+
+Phase 4 verification:
+
+```bash
+cd backend
+.venv/bin/python manage.py check
+.venv/bin/python manage.py makemigrations --check --dry-run
+.venv/bin/python manage.py test
+
+cd ../frontend
+npm test
+npm run lint
+npm run build
+```
+
+The current demonstration data has no Python course. Do not associate the web
+development course with the Python pathway just to make the pathway appear
+populated.

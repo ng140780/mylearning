@@ -144,3 +144,36 @@ Date: 2026-12-29
 - No pathway or programme models were added.
 - No quiz, assignment or assessment models were added.
 - No learner progress records or canonical course completion fields were added.
+
+## Phase 4 — Learning pathways and academic programmes
+
+Date: 2026-12-30
+
+### Added
+
+- Added Django `pathways` and `programmes` apps and initial migrations.
+- Added reusable pathway/course joins, optional ordered stages, programme
+  metadata, unlimited-depth programme nodes, and programme-node/course joins.
+- Added list/detail CRUD APIs, search/filter/order/pagination, pathway course
+  and stage management, programme node/course management, and ordering actions.
+- Added same-programme parent validation and self/descendant cycle prevention.
+- Added React pathway catalogue/detail, programme catalogue/detail, and nested
+  programme structure editor screens using the shared Stitch design system.
+- Added node creation/editing/removal/moving/reordering and existing-course
+  assignment/removal/reordering interactions.
+- Added the idempotent `load_phase4_samples` command with a Frontend Developer
+  pathway, Python for Everyday Tasks pathway, Bachelor's programme, and Diploma
+  programme using different configurable hierarchy shapes.
+- Added backend tests for CRUD, course reuse, stages, ordering, nested
+  structures, circular links, course assignment, archive behavior, and sample
+  idempotency; extended route tests for the new screens.
+
+### Design and data decisions
+
+- Existing canonical courses are linked, never duplicated.
+- The Python pathway does not include unrelated web-development content. It
+  remains without course links until an appropriate Python course exists.
+- Programme node type labels are data, not a hardcoded allowed hierarchy.
+- No quiz, assignment, project, assessment, or learner progress behavior was
+  added.
+- The original Stitch exports were not modified.
