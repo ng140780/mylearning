@@ -2,6 +2,9 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { AppLayout } from "./layouts/AppLayout";
 import { NotFoundPage } from "./pages/NotFoundPage";
 import { ScreenPlaceholderPage } from "./pages/ScreenPlaceholderPage";
+import { CourseCataloguePage } from "./pages/CourseCataloguePage";
+import { CourseOverviewPage } from "./pages/CourseOverviewPage";
+import { LessonPlayerPage } from "./pages/LessonPlayerPage";
 
 /**
  * Phase 2 establishes every Stitch route while leaving domain behaviour for
@@ -14,10 +17,10 @@ function App() {
       <Route element={<AppLayout />}>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route path="/dashboard" element={<ScreenPlaceholderPage />} />
-        <Route path="/courses" element={<ScreenPlaceholderPage />} />
-        <Route path="/courses/:courseId" element={<ScreenPlaceholderPage />} />
+        <Route path="/courses" element={<CourseCataloguePage />} />
+        <Route path="/courses/:courseId" element={<CourseOverviewPage />} />
         <Route path="/learning" element={<ScreenPlaceholderPage />} />
-        <Route path="/lessons/:lessonId" element={<ScreenPlaceholderPage />} />
+        <Route path="/lessons/:lessonId" element={<LessonPlayerPage />} />
         <Route path="/pathways" element={<ScreenPlaceholderPage />} />
         <Route
           path="/pathways/:pathwayId"

@@ -2,11 +2,12 @@
 
 ## Current phase
 
-**Phase 2: Design system, application shell and navigation**
+**Phase 3: Core course domain and learning experience**
 
-Status: **Implementation complete — awaiting approval before Phase 3**
+Status: **Implementation complete — awaiting approval before Phase 4**
 
 Phase 2 Git checkpoint: `333ba7a feat: implement Phase 2 design shell and navigation`
+Phase 3 implementation is awaiting a Git checkpoint.
 
 No application implementation will begin until the Phase 0 documents and architecture are reviewed and approved.
 
@@ -79,13 +80,22 @@ No application implementation will begin until the Phase 0 documents and archite
 - Moved shared avatar and course artwork copies into frontend shared assets.
 - Replaced external Google font and Tailwind dependencies with local packages.
 - Added route, modal, sidebar, tabs, accordion, and 404 tests.
+- Created the Django `courses` app, canonical hierarchy models, and migration.
+- Added course catalogue/detail/section/topic/lesson/resource REST endpoints.
+- Added search, difficulty/status filtering, pagination, and ordering.
+- Added catalogue, course overview, and lesson player API integration.
+- Added structured text content and HTML5/placeholder video states.
+- Added repeatable `load_sample_course` management command.
+- Loaded the 5-section, 14-lesson demonstration course locally.
+- Added 9 backend course/health tests and 22 frontend route/component tests.
 
 ## Pending tasks
 
-- Approve the completed Phase 2 shell and navigation foundation.
+- Approve the completed Phase 3 course system.
 - Implement authentication decisions when they become part of a later approved phase.
-- Replace temporary route placeholders with Phase 3 course domain screens.
-- Implement course, pathway, and programme API models and endpoints.
+- Implement learning pathway models and API.
+- Implement academic programme hierarchy models and API.
+- Implement quizzes, assignments and assessments.
 
 ## Known issues
 
@@ -96,18 +106,20 @@ No application implementation will begin until the Phase 0 documents and archite
 - Search, lesson completion, quiz answers, notes, and hierarchy edits do not persist.
 - The stitch export has no authentication or API integration.
 - The component sticker sheet described in the design system is missing.
-- Domain placeholders intentionally remain; business content is excluded from
-  Phase 2.
-- Mobile visual verification should be repeated in a real browser before
-  Phase 3 begins.
+- Pathway and programme domains remain outside Phase 3.
+- Quiz, assignment and full progress tracking remain outside Phase 3.
+- The sample Box Model lesson has no real video URL and displays a clearly
+  marked placeholder state.
+- Mobile browser visual verification should be repeated after real asset and
+  course data rendering.
 
 ## Next steps
 
-1. Obtain approval to proceed beyond Phase 2.
-2. Create and push the Phase 2 Git checkpoint.
-3. Implement the course domain in Phase 3.
-4. Replace temporary placeholders only after Phase 3 approval.
+1. Obtain approval to proceed beyond Phase 3.
+2. Create and push the Phase 3 Git checkpoint.
+3. Implement learning pathways in Phase 4.
+4. Keep course content canonical and reusable.
 
 ## Approval checkpoint
 
-**Do not start Phase 3 until the Phase 2 shell and navigation are approved.**
+**Do not start Phase 4 until the Phase 3 course system is approved.**

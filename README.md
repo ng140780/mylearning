@@ -120,9 +120,31 @@ The test suite currently covers:
 
 - React component and interaction tests.
 - Phase 2 routes and application-shell interactions.
+- Phase 3 catalogue, overview and lesson API integration tests.
 - Django health API response behavior.
 - PostgreSQL migration availability.
 - Frontend build and lint validation.
+
+## Phase 3 course API
+
+The course foundation exposes:
+
+- `GET /api/courses/`
+- `GET /api/courses/{slug}/`
+- `GET /api/courses/sections/{id}/`
+- `GET /api/courses/topics/{id}/`
+- `GET /api/courses/lessons/{id}/`
+- `GET /api/courses/resources/{id}/`
+
+Catalogue search and filters use `search`, `difficulty`,
+`publication_status`, `ordering`, and `page` query parameters.
+
+Load the repeatable demonstration course:
+
+```bash
+cd backend
+.venv/bin/python manage.py load_sample_course
+```
 
 ## Current status
 

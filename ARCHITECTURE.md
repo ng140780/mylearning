@@ -226,3 +226,19 @@ Phase 2 is presentation-only:
 
 The Phase 2 pages are placeholders. They demonstrate the shell and common
 interactions but do not read or mutate Django domain data.
+
+## Phase 3 implementation
+
+The `courses` Django app owns canonical reusable course content. Course
+sections, topics and lessons are ordered child records. Learning resources use
+generic relations so they can belong to a course or nested course content.
+
+DRF read-only viewsets expose catalogue and detail representations. The
+catalogue uses compact fields, while course detail serialization nests sections,
+topics and lessons. Lesson API responses include course and previous/next
+lesson metadata for navigation.
+
+React course pages use typed API services. Loading, error and empty states are
+rendered in the same page shell. Canonical lesson content is represented by
+ordered JSON content blocks, allowing text, headings, code, images and future
+block types without storing HTML fragments.

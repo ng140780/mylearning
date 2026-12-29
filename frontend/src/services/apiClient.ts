@@ -6,8 +6,20 @@ const apiBaseUrl =
  * The API client centralises the backend origin and response handling.
  * Feature-specific API functions can be added here in later phases.
  */
-export async function getJson<TResponse>(path: string): Promise<TResponse> {
-  const response = await fetch(`${apiBaseUrl}${path}`, {
+export async function getJson<TResponse>(
+  path: string,
+  query?: Record<string, string | number | undefined>,
+): Promise<TResponse> {
+  const searchParams = new URLSearchParams();
+  Object.entries(query ?? {}).forEach(([key, value]) => {
+    if (value !== undefined && value !== "") {
+      searchParams.set(key, String(value));
+    }
+  });
+  const queryString = searchParams.toString();
+  const url = `${apiBaseUrl}${path}${queryString ? `?${queryString}` : ""}`;
+
+  const response = await fetch(url, {
     headers: { Accept: "application/json" },
   });
 

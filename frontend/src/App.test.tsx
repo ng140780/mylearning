@@ -6,10 +6,94 @@ import App from "./App";
 
 vi.stubGlobal(
   "fetch",
-  vi.fn(async () => ({
-    ok: true,
-    json: async () => ({ status: "ok", service: "mylearning-backend" }),
-  })),
+  vi.fn(async (input: RequestInfo | URL) => {
+    const url = String(input);
+    if (url.includes("/api/courses/lessons/2")) {
+      return {
+        ok: true,
+        json: async () => ({
+          id: 2,
+          title: "Video Lesson",
+          slug: "video-lesson",
+          description: "Video lesson description",
+          lesson_type: "video",
+          content: [{ type: "heading", level: 2, text: "Video lesson" }],
+          video_url: "",
+          duration: 20,
+          display_order: 2,
+          publication_status: "published",
+          topic_title: "Test topic",
+          section_title: "Test section",
+          course_slug: "introduction-to-web-development",
+          course_title: "Introduction to Web Development",
+          previous_lesson_id: 1,
+          next_lesson_id: null,
+          resources: [],
+        }),
+      };
+    }
+    if (url.includes("/api/courses/lessons/")) {
+      return {
+        ok: true,
+        json: async () => ({
+          id: 1,
+          title: "Test Lesson",
+          slug: "test-lesson",
+          description: "Test lesson description",
+          lesson_type: "text",
+          content: [{ type: "paragraph", text: "Lesson content" }],
+          video_url: "",
+          duration: 20,
+          display_order: 1,
+          publication_status: "published",
+          topic_title: "Test topic",
+          section_title: "Test section",
+          course_slug: "introduction-to-web-development",
+          course_title: "Introduction to Web Development",
+          previous_lesson_id: null,
+          next_lesson_id: null,
+          resources: [],
+        }),
+      };
+    }
+    if (url.includes("/api/courses/introduction-to-web-development")) {
+      return {
+        ok: true,
+        json: async () => ({
+          id: 1,
+          title: "Introduction to Web Development",
+          slug: "introduction-to-web-development",
+          description: "Test course",
+          short_description: "Test course",
+          thumbnail: null,
+          thumbnail_url: null,
+          difficulty: "beginner",
+          learning_objectives: ["Understand the web"],
+          estimated_duration: 540,
+          publication_status: "published",
+          created_at: "2026-01-01T00:00:00Z",
+          updated_at: "2026-01-01T00:00:00Z",
+          sections: [],
+          resources: [],
+        }),
+      };
+    }
+    if (url.includes("/api/courses/")) {
+      return {
+        ok: true,
+        json: async () => ({
+          count: 0,
+          next: null,
+          previous: null,
+          results: [],
+        }),
+      };
+    }
+    return {
+      ok: true,
+      json: async () => ({ status: "ok", service: "mylearning-backend" }),
+    };
+  }),
 );
 
 function renderRoute(route: string) {
@@ -24,9 +108,12 @@ describe("Phase 2 application shell", () => {
   it.each([
     ["/dashboard", "Dashboard"],
     ["/courses", "Course catalogue"],
-    ["/courses/web-development", "Course catalogue"],
+    [
+      "/courses/introduction-to-web-development",
+      "Introduction to Web Development",
+    ],
     ["/learning", "My learning"],
-    ["/lessons/css-box-model", "Lesson player"],
+    ["/lessons/1", "Test Lesson"],
     ["/pathways", "Learning pathways"],
     ["/pathways/frontend-developer", "Learning pathways"],
     ["/programmes", "Academic programmes"],
@@ -37,8 +124,14 @@ describe("Phase 2 application shell", () => {
     ["/resources", "Resource library"],
     ["/analytics", "Progress & analytics"],
     ["/settings", "General settings"],
-  ])("renders the %s route", (route, heading) => {
+  ])("renders the %s route", async (route, heading) => {
     renderRoute(route);
+    if (route.includes("/courses/") || route.includes("/lessons/")) {
+      expect(
+        await screen.findByRole("heading", { name: heading, level: 1 }),
+      ).toBeInTheDocument();
+      return;
+    }
     expect(
       screen.getByRole("heading", { name: heading, level: 1 }),
     ).toBeInTheDocument();
@@ -101,6 +194,32 @@ describe("Phase 2 application shell", () => {
     expect(additionalSection).toHaveAttribute("aria-expanded", "false");
     await user.click(additionalSection);
     expect(additionalSection).toHaveAttribute("aria-expanded", "true");
+  });
+
+  it("filters the course catalogue with search and difficulty controls", async () => {
+    const user = userEvent.setup();
+    renderRoute("/courses");
+
+    const search = screen.getByRole("searchbox", { name: "Search courses" });
+    await user.type(search, "web");
+    expect(search).toHaveValue("web");
+
+    await user.selectOptions(
+      screen.getByRole("combobox", { name: "Filter by difficulty" }),
+      "beginner",
+    );
+    expect(
+      screen.getByRole("combobox", { name: "Filter by difficulty" }),
+    ).toHaveValue("beginner");
+  });
+
+  it("renders placeholder video state for a lesson without media", async () => {
+    renderRoute("/lessons/2");
+    expect(
+      await screen.findByText(
+        "Placeholder video media — no video URL configured.",
+      ),
+    ).toBeInTheDocument();
   });
 
   it("renders the unknown-route page", () => {

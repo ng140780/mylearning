@@ -240,3 +240,24 @@ npm run lint
 npm run format:check
 npm run build
 ```
+
+## Phase 3 course development
+
+Course hierarchy changes begin with Django models and migrations. Add indexes
+and unique constraints in the model so ordering and reuse rules are enforced
+by PostgreSQL as well as application code.
+
+The sample course is repeatable:
+
+```bash
+cd backend
+.venv/bin/python manage.py load_sample_course
+```
+
+Running the command repeatedly updates the same slugged course and lesson
+records instead of creating duplicates.
+
+Frontend course data uses `src/types/course.ts` and
+`src/services/courseService.ts`. Course pages must handle loading, API error,
+and empty response states. Do not add learner completion fields to canonical
+course or lesson components.

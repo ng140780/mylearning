@@ -114,3 +114,33 @@ Date: 2026-12-29
 - No course, pathway, programme, quiz, assignment, or progress logic was
   implemented.
 - Stitch exports were preserved and used only as visual references.
+
+## Phase 3 — Core course domain
+
+Date: 2026-12-29
+
+### Added
+
+- Added Django `Course`, `CourseSection`, `CourseTopic`, `Lesson`, and
+  `LearningResource` models and migration.
+- Added API catalogue/detail, section, topic, lesson, and resource viewsets.
+- Added search, difficulty/status filters, pagination and ordering.
+- Added course catalogue, overview and lesson player React pages.
+- Added API loading, error and empty states.
+- Added structured text content, code blocks, HTML5 video and placeholder video
+  handling.
+- Added the repeatable `load_sample_course` management command.
+- Added model, relationship, API and command tests.
+
+### Demonstration content
+
+- The sample course contains 5 sections and 14 published lessons.
+- Content is loaded under `introduction-to-web-development`.
+- The command is idempotent and updates the same canonical course on repeat runs.
+
+### Restrictions respected
+
+- Original Stitch exports are unchanged.
+- No pathway or programme models were added.
+- No quiz, assignment or assessment models were added.
+- No learner progress records or canonical course completion fields were added.

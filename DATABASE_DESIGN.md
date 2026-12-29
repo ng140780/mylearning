@@ -260,6 +260,29 @@ The canonical course is never copied into the programme.
 
 ## Progress tracking architecture
 
+## Phase 3 course implementation
+
+The Phase 3 migration implements the canonical reusable course hierarchy:
+
+- `Course`
+- `CourseSection`
+- `CourseTopic`
+- `Lesson`
+- `LearningResource`
+
+`CourseSection.display_order`, `CourseTopic.display_order`, and
+`Lesson.display_order` keep content sequence explicit. Database constraints
+prevent duplicate display positions inside a parent. Lesson slugs are unique
+within a topic, while course slugs are unique globally.
+
+`LearningResource` uses Django generic relations so the same resource model can
+attach to a course or nested content object. It stores either an uploaded file
+or an external URL and supports JSON metadata.
+
+No learner or completion foreign key is placed on these canonical models.
+Learner progress will later link learner and lesson/course records outside this
+course hierarchy.
+
 ### LearnerCourseProgress
 
 Important fields:
