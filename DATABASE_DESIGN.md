@@ -23,6 +23,10 @@ Important fields:
 
 Initially the application may be configured for one learner, but progress and submissions should always be learner-specific to permit multi-user support later.
 
+Implementation note: learner ownership currently references Django's built-in
+`auth.User` through `settings.AUTH_USER_MODEL`; there is no separate custom
+Learner table. Account registration and recovery are not implemented.
+
 ### Course
 
 A course is a reusable educational unit.
@@ -508,3 +512,32 @@ are used for dashboard totals so assessment rollups do not double-count time.
 
 API writes additionally enforce user ownership, availability, attempt limits,
 deadlines, file limits, score bounds, and staff-only authoring/grading.
+
+## Phase 6 security and storage decisions
+
+- `LearningResource` remains generic course/section/topic/lesson content.
+  Public API responses only include resources reachable through published
+  content. Staff uploads are allowlisted, validated against basic file
+  signatures/content, and limited to 50 MB. HTML/SVG uploads are rejected so a
+  public resource cannot become same-origin active content.
+- Course and pathway thumbnail fields use Django image validation and a 10 MB
+  maximum. Their generated media paths are public application artwork.
+- `SubmissionFile` uses a deconstructible `PrivateSubmissionStorage` rooted at
+  `PRIVATE_MEDIA_ROOT`, outside `MEDIA_ROOT`. The API returns a protected
+  `download_url` instead of a raw file URL. Downloads require the owning
+  learner's session or a staff session and set private/no-store and nosniff
+  response headers.
+- Submission files are restricted to PDF, plain text/Markdown, ZIP, selected
+  source formats, and PNG/JPEG, with content checks and a 10 MB per-file
+  limit. A deployment must not publish the private-media directory through
+  Nginx or another static file server.
+- `ProgressRecord` API serialization includes a target slug when the target
+  supports one, allowing the frontend to link back to canonical learning
+  content without duplicating learner state.
+- Django migrations capture the resource `object_id` width, private storage,
+  safe upload validators, and public thumbnail size validators. A fresh test
+  database applies the complete migration chain as part of the backend tests.
+
+The private storage backend is local filesystem storage. Production operators
+must configure filesystem permissions and backup/restore procedures; object
+storage, malware scanning, and automated retention are not implemented.

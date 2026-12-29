@@ -4,6 +4,7 @@ import { Accordion } from "../components/Accordion";
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
+import { ActivityLinks } from "../components/ActivityLinks";
 import { TargetProgressCard } from "../components/TargetProgressCard";
 import { EmptyState, LoadingState } from "../components/States";
 import { getCourse } from "../services/courseService";
@@ -118,6 +119,7 @@ export function CourseOverviewPage() {
               targetId={course.id}
               title={course.title}
             />
+            <ActivityLinks activities={course.activities} />
             <div className="mt-4">
               <Accordion
                 items={course.sections.map((section) => ({
@@ -132,24 +134,26 @@ export function CourseOverviewPage() {
                           </h3>
                           <div className="divide-y divide-surface-container-high">
                             {topic.lessons.map((lesson) => (
-                              <Link
-                                key={lesson.id}
-                                to={`/lessons/${lesson.id}`}
-                                className="flex items-center justify-between rounded py-2.5 hover:bg-surface-container-low"
-                              >
-                                <span className="flex items-center gap-2 text-body-md">
-                                  <span
-                                    className="material-symbols-outlined text-[16px] text-outline"
-                                    aria-hidden="true"
-                                  >
-                                    article
+                              <div key={lesson.id} className="py-2">
+                                <Link
+                                  to={`/lessons/${lesson.id}`}
+                                  className="flex items-center justify-between rounded py-1 hover:bg-surface-container-low"
+                                >
+                                  <span className="flex items-center gap-2 text-body-md">
+                                    <span
+                                      className="material-symbols-outlined text-[16px] text-outline"
+                                      aria-hidden="true"
+                                    >
+                                      article
+                                    </span>
+                                    {lesson.title}
                                   </span>
-                                  {lesson.title}
-                                </span>
-                                <span className="font-mono text-mono-sm text-on-surface-variant">
-                                  {lesson.duration}m
-                                </span>
-                              </Link>
+                                  <span className="font-mono text-mono-sm text-on-surface-variant">
+                                    {lesson.duration}m
+                                  </span>
+                                </Link>
+                                <ActivityLinks activities={lesson.activities} />
+                              </div>
                             ))}
                           </div>
                         </div>

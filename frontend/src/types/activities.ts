@@ -88,6 +88,23 @@ export interface LearningActivity {
   }>;
 }
 
+export interface ActivityPlacementSummary {
+  id: number;
+  activity: {
+    id: number;
+    title: string;
+    slug: string;
+    activity_type: ActivityType;
+    description: string;
+    due_at: string | null;
+    maximum_marks: string;
+    assessment_id: number | null;
+  };
+  display_order: number;
+  required: boolean;
+  weight_percent: string;
+}
+
 export interface ActivitySubmission {
   id: number;
   attempt_number: number;
@@ -100,7 +117,11 @@ export interface ActivitySubmission {
   graded_at: string | null;
   time_spent_seconds: number;
   created_at: string;
-  files: Array<{ id: number; file: string; original_name: string }>;
+  files: Array<{
+    id: number;
+    download_url: string;
+    original_name: string;
+  }>;
 }
 
 export interface ProgressItem {
@@ -114,6 +135,7 @@ export interface ProgressItem {
   score: string | null;
   maximum_score: string | null;
   time_spent_seconds: number;
+  target_slug: string | null;
   started_at: string | null;
   completed_at: string | null;
   updated_at: string;
@@ -131,12 +153,17 @@ export interface ProgressSummary {
 }
 
 export interface UserSession {
+  authenticated: true;
   id: number;
   username: string;
   first_name: string;
   last_name: string;
   email: string;
+  is_staff: boolean;
 }
+
+export type CurrentSession =
+  UserSession | { authenticated: false; is_staff: false };
 
 export interface CourseProgressSnapshot {
   course: CourseListItem;

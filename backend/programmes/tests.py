@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 from django.core.management import call_command
 from django.test import TestCase
 from rest_framework.test import APIClient
@@ -10,6 +11,12 @@ from .models import AcademicProgramme, ProgrammeNode, ProgrammeNodeCourse
 class AcademicProgrammeApiTests(TestCase):
     def setUp(self):
         self.client = APIClient()
+        self.staff = get_user_model().objects.create_user(
+            username="programme-staff",
+            password="safe-test-password",
+            is_staff=True,
+        )
+        self.client.force_authenticate(self.staff)
         self.programme = AcademicProgramme.objects.create(
             title="Bachelor of Computing",
             slug="bachelor-computing",
@@ -158,6 +165,48 @@ class AcademicProgrammeApiTests(TestCase):
         self.assertEqual(updated.data["duration"], 10)
         deleted = self.client.delete(f"/api/programmes/{slug}/")
         self.assertEqual(deleted.status_code, 204)
+
+    def test_public_users_only_read_published_programmes_and_cannot_edit_nodes(self):
+        draft = AcademicProgramme.objects.create(
+            title="Private programme",
+            slug="private-programme",
+            description="Not public.",
+            qualification_type="Diploma",
+        )
+        public_client = APIClient()
+
+        self.assertEqual(public_client.get("/api/programmes/").data["count"], 1)
+        self.assertEqual(
+            public_client.get("/api/programmes/?publication_status=draft").data[
+                "count"
+            ],
+            1,
+        )
+        self.assertEqual(
+            public_client.get(f"/api/programmes/{draft.slug}/").status_code,
+            404,
+        )
+        self.assertEqual(
+            public_client.post(
+                "/api/programmes/nodes/",
+                {
+                    "programme_id": self.programme.pk,
+                    "title": "Unauthorized node",
+                    "node_type": "Level",
+                    "description": "",
+                },
+                format="json",
+            ).status_code,
+            403,
+        )
+        self.assertEqual(
+            public_client.post(
+                f"/api/programmes/{self.programme.slug}/reorder-nodes/",
+                {"parent_id": None, "ordered_node_ids": []},
+                format="json",
+            ).status_code,
+            403,
+        )
 
     def test_sample_command_is_repeatable_and_never_duplicates_courses(self):
         sample_course = Course.objects.create(

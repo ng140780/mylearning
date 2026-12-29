@@ -1,3 +1,4 @@
+from django.contrib.auth import get_user_model
 from django.test import TestCase
 from rest_framework.test import APIClient
 
@@ -9,6 +10,12 @@ from .models import LearningPathway, PathwayCourse
 class LearningPathwayApiTests(TestCase):
     def setUp(self):
         self.client = APIClient()
+        self.staff = get_user_model().objects.create_user(
+            username="pathway-staff",
+            password="safe-test-password",
+            is_staff=True,
+        )
+        self.client.force_authenticate(self.staff)
         self.course = Course.objects.create(
             title="Web Foundations",
             slug="web-foundations",
@@ -120,4 +127,49 @@ class LearningPathwayApiTests(TestCase):
         self.assertEqual(
             self.client.get(f"/api/pathways/{pathway.slug}/").status_code,
             200,
+        )
+
+    def test_public_users_only_read_published_pathways_and_cannot_mutate(self):
+        published = self.create_pathway("published-path", "Published Path")
+        draft = LearningPathway.objects.create(
+            slug="private-draft-path",
+            title="Private Draft Path",
+            description="Not public.",
+        )
+        public_client = APIClient()
+
+        self.assertEqual(public_client.get("/api/pathways/").data["count"], 1)
+        self.assertEqual(
+            public_client.get("/api/pathways/?publication_status=draft").data[
+                "count"
+            ],
+            1,
+        )
+        self.assertEqual(
+            public_client.get(f"/api/pathways/{draft.slug}/").status_code,
+            404,
+        )
+        self.assertEqual(
+            public_client.post(
+                f"/api/pathways/{published.slug}/courses/",
+                {"course_id": self.course.pk},
+                format="json",
+            ).status_code,
+            403,
+        )
+        self.assertEqual(
+            public_client.post(
+                "/api/pathways/stages/",
+                {"pathway": published.pk, "title": "Unauthorized"},
+                format="json",
+            ).status_code,
+            403,
+        )
+        self.assertEqual(
+            public_client.patch(
+                f"/api/pathways/{published.slug}/",
+                {"publication_status": "archived"},
+                format="json",
+            ).status_code,
+            403,
         )

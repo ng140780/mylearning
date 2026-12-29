@@ -101,6 +101,10 @@ The core domain contains:
 - LearnerQuizAttempt
 - LearnerAssignmentSubmission
 
+The implemented learner identity is Django's built-in user model; learner
+progress and submissions reference it through `settings.AUTH_USER_MODEL`
+rather than a separate custom learner table.
+
 The names may be refined during implementation, but the relationships must keep courses reusable.
 
 ## Database architecture
@@ -179,13 +183,19 @@ The exact URLs should be finalised during implementation rather than invented be
 
 ## Deployment shape
 
-The initial implementation can use two separate development servers:
+Local development uses three separate services:
 
 - Vite frontend development server.
 - Django REST Framework development server.
 - PostgreSQL database server.
 
-The frontend can later be built as static assets and served by a web server or Django, but this decision is deferred until a deployment target exists.
+For deployment preparation, Vite builds static frontend assets and Nginx serves
+them while reverse-proxying `/api/` and `/admin/` to Gunicorn/Django. Django
+serves collected static files and public learning-resource media through
+configured directories. Learner submission media is private and is returned
+only by an authenticated owner/staff download endpoint. PostgreSQL remains the
+only application database. The sample Nginx/systemd configuration and
+operational checklist are in `DEPLOYMENT.md`; no production host is configured.
 
 ## Known architectural problems
 
@@ -197,7 +207,8 @@ The frontend can later be built as static assets and served by a web server or D
 
 ## Phase 0 constraint
 
-No Django project, React project, migration, API endpoint, or database table is created in this phase.
+No Django project, React project, migration, API endpoint, or database table
+was created during Phase 0.
 
 ## Phase 1 implementation
 
@@ -333,8 +344,31 @@ pages locate the learner's record by its target type and ID.
 
 ## Current scope boundary
 
-Phase 5 does not implement a dedicated React authoring workflow, user
-registration/password recovery, semantic grading, or production media storage.
-Staff use Django admin or the protected APIs to author activities and grade
-work. Settings and resource-library routes outside the activity/progress
-requirements remain placeholders. No Phase 6 deployment work has started.
+Phase 6 hardening and deployment preparation
+--------------------------------------------
+
+- Session login/logout use CSRF protection. Login is rate-limited, rotates the
+  CSRF token, and returns a small session status payload. Mutating API requests
+  require the session cookie and CSRF header.
+- Public content APIs expose published records and staff-only mutations.
+  Learner progress and submissions are filtered by the authenticated user;
+  submission files use private storage and an owner/staff download endpoint.
+- Public resource files and thumbnails have upload allowlists/size limits.
+  Production requires an explicit secret, database URL, and allowed host list;
+  wildcard hosts and credentialed wildcard CORS are rejected. Secure cookies
+  and HTTPS redirect defaults are enabled when `DEBUG` is false.
+- `/api/health/live/` is a liveness probe. `/api/health/ready/` also verifies
+  the PostgreSQL connection.
+- Vite proxies `/api/` and `/media/` to Django during development. In
+  deployment, Nginx serves the frontend bundle and reverse-proxies Django.
+  HSTS is deliberately opt-in until HTTPS and the host/subdomain policy have
+  been confirmed.
+- My Learning, resource library, account settings, and activity links on
+  course/lesson/programme pages now use API/session data rather than fabricated
+  screen content.
+
+The project is not deployed or claimed production-ready. No production domain,
+TLS endpoint, backup automation, external monitoring, malware scanning, or
+durable object storage has been configured. Account registration/password
+recovery and a dedicated React activity-authoring workflow remain out of
+scope; staff use Django admin or the protected APIs to author and grade.

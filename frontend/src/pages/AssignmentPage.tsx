@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
+import { ApiError } from "../services/apiClient";
 import { Textarea } from "../components/FormControls";
 import { EmptyState, LoadingState } from "../components/States";
 import {
@@ -31,11 +32,7 @@ export function AssignmentPage() {
     Promise.all([
       getAssignment(assignmentId),
       getSubmissions(assignmentId).catch((cause: unknown) => {
-        const message =
-          cause instanceof Error
-            ? cause.message
-            : "Unable to load submissions.";
-        if (message.includes("403") && active) {
+        if (cause instanceof ApiError && cause.status === 403 && active) {
           setAuthRequired(true);
           return [];
         }
@@ -76,6 +73,9 @@ export function AssignmentPage() {
       setFiles([]);
       setMessage(status === "draft" ? "Draft saved." : "Submission received.");
     } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 403) {
+        setAuthRequired(true);
+      }
       setError(
         cause instanceof Error ? cause.message : "Unable to save submission",
       );
@@ -279,7 +279,7 @@ export function AssignmentPage() {
                   {submission.files.map((file) => (
                     <a
                       key={file.id}
-                      href={file.file}
+                      href={file.download_url}
                       className="mt-1 block text-primary underline"
                     >
                       {file.original_name}

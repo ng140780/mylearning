@@ -3,6 +3,8 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
+import { ActivityLinks } from "../components/ActivityLinks";
+import { StaffOnly } from "../components/StaffOnly";
 import { TargetProgressCard } from "../components/TargetProgressCard";
 import { Input, Textarea } from "../components/FormControls";
 import { EmptyState, LoadingState } from "../components/States";
@@ -12,6 +14,7 @@ import {
   saveProgramme,
 } from "../services/programmeService";
 import type { AcademicProgramme, ProgrammeNode } from "../types/programme";
+import { useCurrentSession } from "../hooks/useCurrentSession";
 
 function ProgrammeTree({
   nodes,
@@ -57,6 +60,7 @@ function ProgrammeTree({
               ))}
             </ul>
           )}
+          <ActivityLinks activities={node.activities} />
           {node.children.length > 0 && (
             <div className="mt-3">
               <ProgrammeTree nodes={node.children} depth={depth + 1} />
@@ -71,6 +75,8 @@ function ProgrammeTree({
 export function ProgrammeDetailPage() {
   const { programmeId = "" } = useParams();
   const navigate = useNavigate();
+  const { session } = useCurrentSession();
+  const isStaff = session?.authenticated === true && session.is_staff;
   const [programme, setProgramme] = useState<AcademicProgramme | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -147,7 +153,7 @@ export function ProgrammeDetailPage() {
         ← All programmes
       </Link>
       <Card className="p-6">
-        {editing ? (
+        {editing && isStaff ? (
           <form
             className="grid gap-3"
             onSubmit={(event) => {
@@ -211,53 +217,57 @@ export function ProgrammeDetailPage() {
                   {programme.description}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <Button variant="secondary" onClick={() => setEditing(true)}>
-                  Edit
-                </Button>
-                <Button
-                  variant="secondary"
-                  onClick={() =>
-                    void update({
-                      publication_status:
-                        programme.publication_status === "published"
-                          ? "draft"
-                          : "published",
-                    })
-                  }
-                >
-                  {programme.publication_status === "published"
-                    ? "Unpublish"
-                    : "Publish"}
-                </Button>
-                <Button
-                  variant="secondary"
-                  onClick={() =>
-                    void update({ publication_status: "archived" })
-                  }
-                >
-                  Archive
-                </Button>
-                <Button
-                  variant="danger"
-                  onClick={() => {
-                    if (
-                      window.confirm("Delete this programme and its structure?")
-                    )
-                      void deleteProgramme(programme.slug)
-                        .then(() => navigate("/programmes"))
-                        .catch((cause: unknown) =>
-                          setError(
-                            cause instanceof Error
-                              ? cause.message
-                              : "Unable to delete programme",
-                          ),
-                        );
-                  }}
-                >
-                  Delete
-                </Button>
-              </div>
+              <StaffOnly>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="secondary" onClick={() => setEditing(true)}>
+                    Edit
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    onClick={() =>
+                      void update({
+                        publication_status:
+                          programme.publication_status === "published"
+                            ? "draft"
+                            : "published",
+                      })
+                    }
+                  >
+                    {programme.publication_status === "published"
+                      ? "Unpublish"
+                      : "Publish"}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    onClick={() =>
+                      void update({ publication_status: "archived" })
+                    }
+                  >
+                    Archive
+                  </Button>
+                  <Button
+                    variant="danger"
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          "Delete this programme and its structure?",
+                        )
+                      )
+                        void deleteProgramme(programme.slug)
+                          .then(() => navigate("/programmes"))
+                          .catch((cause: unknown) =>
+                            setError(
+                              cause instanceof Error
+                                ? cause.message
+                                : "Unable to delete programme",
+                            ),
+                          );
+                    }}
+                  >
+                    Delete
+                  </Button>
+                </div>
+              </StaffOnly>
             </div>
             <p className="mt-4 text-label-md text-on-surface-variant">
               {programme.duration ? `${programme.duration} months · ` : ""}
@@ -288,12 +298,14 @@ export function ProgrammeDetailPage() {
               qualification.
             </p>
           </div>
-          <Link
-            to={`/programmes/${programme.slug}/editor`}
-            className="rounded bg-primary-container px-4 py-2 text-label-lg text-on-primary-container"
-          >
-            Edit structure
-          </Link>
+          {isStaff && (
+            <Link
+              to={`/programmes/${programme.slug}/editor`}
+              className="rounded bg-primary-container px-4 py-2 text-label-lg text-on-primary-container"
+            >
+              Edit structure
+            </Link>
+          )}
         </div>
         <ProgrammeTree nodes={programme.structure ?? []} />
       </Card>

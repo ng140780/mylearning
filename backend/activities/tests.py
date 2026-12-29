@@ -1,5 +1,6 @@
 from decimal import Decimal
 from datetime import timedelta
+from tempfile import TemporaryDirectory
 
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError as DjangoValidationError
@@ -372,6 +373,72 @@ class LearningActivityApiTests(TestCase):
         with self.assertRaises(DjangoValidationError):
             oversized.full_clean()
 
+        spoofed_pdf = SubmissionFile(
+            submission=submission,
+            file=SimpleUploadedFile("portfolio.pdf", b"not a PDF"),
+            original_name="portfolio.pdf",
+        )
+        with self.assertRaises(DjangoValidationError):
+            spoofed_pdf.full_clean()
+
+    def test_submission_file_download_is_private_and_attachment_only(self):
+        assignment = LearningActivity.objects.create(
+            title="Private file assignment",
+            slug="private-file-assignment",
+            activity_type=LearningActivity.ActivityType.ASSIGNMENT,
+            publication_status=LearningActivity.PublicationStatus.PUBLISHED,
+        )
+        submission = ActivitySubmission.objects.create(
+            learner=self.learner,
+            activity=assignment,
+            attempt_number=1,
+        )
+        storage = SubmissionFile._meta.get_field("file").storage
+        original_location = storage.location
+        with TemporaryDirectory() as private_directory:
+            storage.location = private_directory
+            try:
+                uploaded = SubmissionFile(
+                    submission=submission,
+                    file=SimpleUploadedFile(
+                        "portfolio.pdf",
+                        b"%PDF-1.7 safe sample",
+                        content_type="application/pdf",
+                    ),
+                    original_name="portfolio.pdf",
+                )
+                uploaded.full_clean()
+                uploaded.save()
+                file_id = uploaded.pk
+                file_path = uploaded.file.name
+
+                anonymous = self.client.get(
+                    f"/api/activities/submission-files/{file_id}/"
+                )
+                self.assertEqual(anonymous.status_code, 403)
+
+                self.client.force_authenticate(self.other_learner)
+                other_learner = self.client.get(
+                    f"/api/activities/submission-files/{file_id}/"
+                )
+                self.assertEqual(other_learner.status_code, 404)
+
+                self.client.force_authenticate(self.learner)
+                owner_response = self.client.get(
+                    f"/api/activities/submission-files/{file_id}/"
+                )
+                self.assertEqual(owner_response.status_code, 200)
+                self.assertIn("attachment", owner_response["Content-Disposition"])
+                self.assertEqual(
+                    b"".join(owner_response.streaming_content),
+                    b"%PDF-1.7 safe sample",
+                )
+
+                private_url = f"/media/{file_path}"
+                self.assertEqual(self.client.get(private_url).status_code, 404)
+            finally:
+                storage.location = original_location
+
     def test_assessment_weighting_and_progress_rollups_are_user_specific(self):
         assessment_activity = LearningActivity.objects.create(
             title="Course assessment",
@@ -453,6 +520,10 @@ class LearningActivityApiTests(TestCase):
             response.data["by_type"]["course"][0]["completion_percent"], "100.00"
         )
         self.assertEqual(
+            response.data["by_type"]["course"][0]["target_slug"],
+            self.course.slug,
+        )
+        self.assertEqual(
             response.data["by_type"]["learningpathway"][0]["completion_percent"],
             "100.00",
         )
@@ -471,6 +542,9 @@ class LearningActivityApiTests(TestCase):
         self.assertEqual(self.client.get("/api/progress/").data["count"], 0)
 
     def test_session_login_requires_credentials_and_returns_current_user(self):
+        anonymous_session = self.client.get("/api/auth/me/")
+        self.assertEqual(anonymous_session.status_code, 200)
+        self.assertFalse(anonymous_session.data["authenticated"])
         self.client.get("/api/auth/csrf/")
         denied = self.client.post(
             "/api/auth/login/",
@@ -484,11 +558,16 @@ class LearningActivityApiTests(TestCase):
             format="json",
         )
         self.assertEqual(logged_in.status_code, 200)
+        self.assertTrue(logged_in.data["authenticated"])
+        self.assertIn("csrfToken", logged_in.data)
+        self.assertTrue(logged_in.data["is_staff"] is False)
         current = self.client.get("/api/auth/me/")
         self.assertEqual(current.status_code, 200)
         self.assertEqual(current.data["username"], "learner-one")
         self.client.post("/api/auth/logout/", {}, format="json")
-        self.assertEqual(self.client.get("/api/auth/me/").status_code, 403)
+        self.assertFalse(
+            self.client.get("/api/auth/me/").data["authenticated"]
+        )
 
     def test_session_login_requires_a_valid_csrf_token(self):
         csrf_client = APIClient(enforce_csrf_checks=True)
@@ -508,3 +587,5 @@ class LearningActivityApiTests(TestCase):
             HTTP_X_CSRFTOKEN=csrf_token,
         )
         self.assertEqual(logged_in.status_code, 200)
+        rotated_token = logged_in.data["csrfToken"]
+        self.assertTrue(rotated_token)

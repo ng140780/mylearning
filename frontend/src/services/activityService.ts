@@ -1,7 +1,13 @@
-import { getJson, requestFormData, requestJson } from "./apiClient";
+import {
+  getJson,
+  requestFormData,
+  requestJson,
+  updateApiCsrfToken,
+} from "./apiClient";
 import type {
   ActivitySubmission,
   AssessmentDetail,
+  CurrentSession,
   LearningActivity,
   ProgressSummary,
   QuizActivity,
@@ -86,19 +92,32 @@ export function getProgressSummary() {
 }
 
 export function getCurrentUser() {
-  return getJson<UserSession>("/api/auth/me/");
+  return getJson<CurrentSession>("/api/auth/me/");
 }
 
-export async function login(username: string, password: string) {
-  await getJson<{ csrfToken: string }>("/api/auth/csrf/");
-  return requestJson<UserSession>("/api/auth/login/", "POST", {
-    username,
-    password,
+export function getCsrfToken() {
+  return getJson<{ csrfToken: string }>("/api/auth/csrf/").then((response) => {
+    updateApiCsrfToken(response.csrfToken);
+    return response.csrfToken;
   });
 }
 
+export async function login(username: string, password: string) {
+  await getCsrfToken();
+  const response = await requestJson<
+    UserSession & { authenticated: true; csrfToken: string }
+  >("/api/auth/login/", "POST", {
+    username,
+    password,
+  });
+  const { csrfToken, ...session } = response;
+  updateApiCsrfToken(csrfToken);
+  return session;
+}
+
 export async function logout() {
-  return requestJson<void>("/api/auth/logout/", "POST", {});
+  await requestJson<void>("/api/auth/logout/", "POST", {});
+  updateApiCsrfToken(null);
 }
 
 export function setLessonProgress(

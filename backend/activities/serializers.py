@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import transaction
+from django.urls import reverse
 from django.utils import timezone
 from rest_framework import serializers
 
@@ -51,6 +52,53 @@ class ActivityPlacementSerializer(serializers.ModelSerializer):
                 "Choose exactly one course, lesson, or programme node."
             )
         return attrs
+
+
+class LearningActivityLinkSerializer(serializers.ModelSerializer):
+    assessment_id = serializers.SerializerMethodField()
+
+    class Meta:
+        model = LearningActivity
+        fields = [
+            "id",
+            "title",
+            "slug",
+            "activity_type",
+            "description",
+            "due_at",
+            "maximum_marks",
+            "assessment_id",
+        ]
+
+    def get_assessment_id(self, obj):
+        assessment = getattr(obj, "assessment", None)
+        return assessment.pk if assessment else None
+
+
+class ActivityPlacementDetailSerializer(serializers.ModelSerializer):
+    activity = LearningActivityLinkSerializer(read_only=True)
+
+    class Meta:
+        model = ActivityPlacement
+        fields = ["id", "activity", "display_order", "required", "weight_percent"]
+
+
+def visible_activity_placements(target, context):
+    placements = list(target.activity_placements.all())
+    request = context.get("request")
+    if request is None or not request.user.is_staff:
+        now = timezone.now()
+        placements = [
+            placement
+            for placement in placements
+            if placement.activity.is_available(now)
+        ]
+    placements.sort(key=lambda placement: (placement.display_order, placement.pk))
+    return ActivityPlacementDetailSerializer(
+        placements,
+        many=True,
+        context=context,
+    ).data
 
 
 class LearningActivityListSerializer(serializers.ModelSerializer):
@@ -399,10 +447,18 @@ class QuizAttemptSerializer(serializers.ModelSerializer):
 
 
 class ActivitySubmissionFileSerializer(serializers.ModelSerializer):
+    download_url = serializers.SerializerMethodField()
+
     class Meta:
         model = SubmissionFile
-        fields = ["id", "file", "original_name", "uploaded_at"]
+        fields = ["id", "download_url", "original_name", "uploaded_at"]
         read_only_fields = ["id", "uploaded_at"]
+
+    def get_download_url(self, obj):
+        return reverse(
+            "activity-submission-file-download",
+            kwargs={"file_id": obj.pk},
+        )
 
 
 class ActivitySubmissionSerializer(serializers.ModelSerializer):
@@ -527,6 +583,7 @@ class AssessmentSerializer(serializers.ModelSerializer):
 class ProgressRecordSerializer(serializers.ModelSerializer):
     target_label = serializers.SerializerMethodField()
     target_type = serializers.SerializerMethodField()
+    target_slug = serializers.SerializerMethodField()
     target_id = serializers.IntegerField(source="object_id", read_only=True)
 
     class Meta:
@@ -536,6 +593,7 @@ class ProgressRecordSerializer(serializers.ModelSerializer):
             "target_type",
             "target_id",
             "target_label",
+            "target_slug",
             "status",
             "completion_percent",
             "attempts",
@@ -552,6 +610,10 @@ class ProgressRecordSerializer(serializers.ModelSerializer):
 
     def get_target_type(self, obj):
         return obj.content_type.model
+
+    def get_target_slug(self, obj):
+        target = obj.target
+        return getattr(target, "slug", None) if target else None
 
 
 class LessonProgressActionSerializer(serializers.Serializer):
@@ -582,4 +644,5 @@ class LoginSerializer(serializers.Serializer):
 class CurrentUserSerializer(serializers.ModelSerializer):
     class Meta:
         model = get_user_model()
-        fields = ["id", "username", "first_name", "last_name", "email"]
+        fields = ["id", "username", "first_name", "last_name", "email", "is_staff"]
+        read_only_fields = fields

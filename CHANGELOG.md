@@ -230,3 +230,67 @@ Date: 2026-12-30
 - Prettier passes for Phase 5-touched files. A repository-wide check still
   reports formatting differences in the original Stitch HTML exports,
   `STITCH_DESIGN_AUDIT.md`, and the untouched frontend Vite configuration.
+
+## Phase 6 — Final integration, security and deployment preparation
+
+Date: 2026-12-30
+
+### Integration and access control
+
+- Restricted pathway and programme mutations to staff accounts and filtered
+  draft/archived records from public API responses.
+- Filtered public course, nested curriculum, and resource responses to published
+  content.
+- Exposed published, currently available activity links from course, lesson,
+  and programme pages without exposing quiz answers.
+- Replaced the remaining My Learning and Resource Library placeholders with
+  real progress and resource API screens; connected account settings and
+  profile display to the current session.
+- Removed fabricated notification/profile information and retained the
+  Stitch-aligned top-bar interaction by linking the updates control to analytics.
+- Added same-origin API behavior with Vite development proxies and CSRF-aware
+  mutations. Login now rotates the CSRF token and is throttled.
+
+### Security and operations
+
+- Stored submissions outside public media with UUID filenames, allowlisted
+  extensions, content checks, a 10 MB per-file limit, and owner-or-staff
+  downloads with private/no-store response headers.
+- Added allowlisted and content-checked public learning-resource uploads,
+  thumbnail size limits, and regression tests for rejected active/misidentified
+  uploads.
+- Required production secret, database URL, and exact allowed hosts; rejected
+  wildcard hosts/origins and configured secure cookies, HTTPS proxy handling,
+  database connection health checks, and application logging.
+- Added independent liveness/readiness endpoints. Readiness executes a
+  PostgreSQL query and returns 503 when the database is unavailable.
+- Added migrations for private submissions, generic resource object IDs,
+  resource upload validation, and image size validation.
+- Added Gunicorn plus deployment environment, Nginx, systemd, backup/restore,
+  monitoring, and pre-deployment examples in `DEPLOYMENT.md` and `deployment/`.
+- Added `load_demo_data` to run existing idempotent course, pathway, and
+  programme seed commands in dependency order.
+
+### Verification and limitations
+
+- Full backend suite: 42 tests passed.
+- Full frontend suite: 28 tests passed.
+- Frontend production TypeScript build passed.
+- Frontend lint exits successfully with three existing React effect-state
+  warnings.
+- Django migration drift check and system check passed.
+- `manage.py check --deploy` passed using disposable production placeholders
+  with HSTS explicitly enabled for the check.
+- Gunicorn WSGI `--check-config` passed with disposable production settings.
+- Live browser checks verified the sample course catalogue, course overview,
+  lesson navigation, mobile navigation, and no horizontal overflow at 390px
+  and 1366px widths. No failed API responses or page errors remained after
+  final verification.
+- Applied the existing pending Phase 5 migrations to the local development
+  database after live testing found the missing activity tables; the course
+  catalogue then loaded the sample course successfully.
+- Prevented guest progress screens from requesting the private progress API
+  until the session confirms authentication; covered this with a frontend
+  regression test.
+- No production host, DNS, TLS endpoint, backup automation, or monitoring
+  service was configured. Production readiness is not claimed.

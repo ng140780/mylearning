@@ -3,6 +3,7 @@ import { Link, useParams } from "react-router-dom";
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
+import { ApiError } from "../services/apiClient";
 import { ProgressBar } from "../components/ProgressBar";
 import { EmptyState, LoadingState } from "../components/States";
 import {
@@ -27,6 +28,7 @@ export function QuizPage() {
   const [submitting, setSubmitting] = useState(false);
   const [error, setError] = useState("");
   const [historyUnavailable, setHistoryUnavailable] = useState(false);
+  const [authRequired, setAuthRequired] = useState(false);
 
   useEffect(() => {
     let active = true;
@@ -38,14 +40,14 @@ export function QuizPage() {
           const attempts = await getQuizAttempts(quizId);
           if (active) setHistory(attempts);
         } catch (cause) {
-          const message =
-            cause instanceof Error
-              ? cause.message
-              : "Unable to load quiz history.";
-          if (message.includes("403") && active) {
+          if (cause instanceof ApiError && cause.status === 403 && active) {
             setHistoryUnavailable(true);
           } else if (active) {
-            setError(message);
+            setError(
+              cause instanceof Error
+                ? cause.message
+                : "Unable to load quiz history.",
+            );
           }
         }
       })
@@ -69,6 +71,9 @@ export function QuizPage() {
       setAttempt(started);
       setAnswers({});
     } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 403) {
+        setAuthRequired(true);
+      }
       setError(cause instanceof Error ? cause.message : "Unable to start quiz");
     }
   }
@@ -99,6 +104,9 @@ export function QuizPage() {
       setAttempt(submitted);
       setHistory(await getQuizAttempts(quizId));
     } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 403) {
+        setAuthRequired(true);
+      }
       setError(
         cause instanceof Error ? cause.message : "Unable to submit quiz",
       );
@@ -164,7 +172,7 @@ export function QuizPage() {
           role="alert"
         >
           {error}
-          {(error.includes("403") || error.toLowerCase().includes("csrf")) && (
+          {authRequired && (
             <Link className="ml-2 font-semibold underline" to="/login">
               Sign in
             </Link>

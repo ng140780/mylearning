@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
+import { StaffOnly } from "../components/StaffOnly";
 import { TargetProgressCard } from "../components/TargetProgressCard";
 import { Input, Select, Textarea } from "../components/FormControls";
 import { EmptyState, LoadingState } from "../components/States";
@@ -20,10 +21,13 @@ import {
 } from "../services/pathwayService";
 import type { CourseListItem } from "../types/course";
 import type { LearningPathway } from "../types/pathway";
+import { useCurrentSession } from "../hooks/useCurrentSession";
 
 export function PathwayDetailPage() {
   const { pathwayId = "" } = useParams();
   const navigate = useNavigate();
+  const { session } = useCurrentSession();
+  const isStaff = session?.authenticated === true && session.is_staff;
   const [pathway, setPathway] = useState<LearningPathway | null>(null);
   const [courses, setCourses] = useState<CourseListItem[]>([]);
   const [edit, setEdit] = useState(false);
@@ -119,7 +123,7 @@ export function PathwayDetailPage() {
         ← All pathways
       </Link>
       <Card className="p-6">
-        {edit ? (
+        {edit && isStaff ? (
           <form
             className="grid gap-3"
             onSubmit={(event) => {
@@ -194,68 +198,70 @@ export function PathwayDetailPage() {
                   {pathway.description}
                 </p>
               </div>
-              <div className="flex flex-wrap gap-2">
-                <Button variant="secondary" onClick={() => setEdit(true)}>
-                  Edit
-                </Button>
-                <Button
-                  variant="secondary"
-                  onClick={() =>
-                    void perform(() =>
-                      savePathway(
-                        {
-                          publication_status:
-                            pathway.publication_status === "published"
-                              ? "draft"
-                              : "published",
-                        },
-                        pathway.slug,
-                      ),
-                    )
-                  }
-                >
-                  {pathway.publication_status === "published"
-                    ? "Unpublish"
-                    : "Publish"}
-                </Button>
-                <Button
-                  variant="secondary"
-                  onClick={() =>
-                    void perform(() =>
-                      savePathway(
-                        {
-                          publication_status: "archived",
-                        },
-                        pathway.slug,
-                      ),
-                    )
-                  }
-                >
-                  Archive
-                </Button>
-                <Button
-                  variant="danger"
-                  onClick={() => {
-                    if (
-                      window.confirm(
-                        "Delete this pathway? Its course links will be removed.",
+              <StaffOnly>
+                <div className="flex flex-wrap gap-2">
+                  <Button variant="secondary" onClick={() => setEdit(true)}>
+                    Edit
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    onClick={() =>
+                      void perform(() =>
+                        savePathway(
+                          {
+                            publication_status:
+                              pathway.publication_status === "published"
+                                ? "draft"
+                                : "published",
+                          },
+                          pathway.slug,
+                        ),
                       )
-                    ) {
-                      void deletePathway(pathway.slug)
-                        .then(() => navigate("/pathways"))
-                        .catch((cause: unknown) =>
-                          setError(
-                            cause instanceof Error
-                              ? cause.message
-                              : "Unable to delete pathway",
-                          ),
-                        );
                     }
-                  }}
-                >
-                  Delete
-                </Button>
-              </div>
+                  >
+                    {pathway.publication_status === "published"
+                      ? "Unpublish"
+                      : "Publish"}
+                  </Button>
+                  <Button
+                    variant="secondary"
+                    onClick={() =>
+                      void perform(() =>
+                        savePathway(
+                          {
+                            publication_status: "archived",
+                          },
+                          pathway.slug,
+                        ),
+                      )
+                    }
+                  >
+                    Archive
+                  </Button>
+                  <Button
+                    variant="danger"
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          "Delete this pathway? Its course links will be removed.",
+                        )
+                      ) {
+                        void deletePathway(pathway.slug)
+                          .then(() => navigate("/pathways"))
+                          .catch((cause: unknown) =>
+                            setError(
+                              cause instanceof Error
+                                ? cause.message
+                                : "Unable to delete pathway",
+                            ),
+                          );
+                      }
+                    }}
+                  >
+                    Delete
+                  </Button>
+                </div>
+              </StaffOnly>
             </div>
             <p className="mt-4 text-label-md text-on-surface-variant">
               {links.length} courses · {pathway.estimated_duration} minutes ·{" "}
@@ -302,63 +308,69 @@ export function PathwayDetailPage() {
                 className="flex items-center gap-2 rounded-full border border-outline-variant px-3 py-1.5 text-label-md"
               >
                 {stage.title}
-                <Button
-                  variant="text"
-                  aria-label={`Remove stage ${stage.title}`}
-                  onClick={() => {
-                    if (
-                      window.confirm(
-                        `Remove stage "${stage.title}"? Courses remain in the pathway without a stage.`,
+                {isStaff && (
+                  <Button
+                    variant="text"
+                    aria-label={`Remove stage ${stage.title}`}
+                    onClick={() => {
+                      if (
+                        window.confirm(
+                          `Remove stage "${stage.title}"? Courses remain in the pathway without a stage.`,
+                        )
+                      ) {
+                        void perform(() => deletePathwayStage(stage.id));
+                      }
+                    }}
+                  >
+                    ×
+                  </Button>
+                )}
+                {isStaff && (
+                  <Button
+                    variant="text"
+                    aria-label={`Move stage ${stage.title} earlier`}
+                    disabled={index === 0}
+                    onClick={() =>
+                      void perform(() =>
+                        reorderPathwayStages(
+                          pathway.slug,
+                          stages.map((item, position) =>
+                            position === index
+                              ? stages[index - 1].id
+                              : position === index - 1
+                                ? stage.id
+                                : item.id,
+                          ),
+                        ),
                       )
-                    ) {
-                      void perform(() => deletePathwayStage(stage.id));
                     }
-                  }}
-                >
-                  ×
-                </Button>
-                <Button
-                  variant="text"
-                  aria-label={`Move stage ${stage.title} earlier`}
-                  disabled={index === 0}
-                  onClick={() =>
-                    void perform(() =>
-                      reorderPathwayStages(
-                        pathway.slug,
-                        stages.map((item, position) =>
-                          position === index
-                            ? stages[index - 1].id
-                            : position === index - 1
-                              ? stage.id
-                              : item.id,
+                  >
+                    ↑
+                  </Button>
+                )}
+                {isStaff && (
+                  <Button
+                    variant="text"
+                    aria-label={`Move stage ${stage.title} later`}
+                    disabled={index === stages.length - 1}
+                    onClick={() =>
+                      void perform(() =>
+                        reorderPathwayStages(
+                          pathway.slug,
+                          stages.map((item, position) =>
+                            position === index
+                              ? stages[index + 1].id
+                              : position === index + 1
+                                ? stage.id
+                                : item.id,
+                          ),
                         ),
-                      ),
-                    )
-                  }
-                >
-                  ↑
-                </Button>
-                <Button
-                  variant="text"
-                  aria-label={`Move stage ${stage.title} later`}
-                  disabled={index === stages.length - 1}
-                  onClick={() =>
-                    void perform(() =>
-                      reorderPathwayStages(
-                        pathway.slug,
-                        stages.map((item, position) =>
-                          position === index
-                            ? stages[index + 1].id
-                            : position === index + 1
-                              ? stage.id
-                              : item.id,
-                        ),
-                      ),
-                    )
-                  }
-                >
-                  ↓
-                </Button>
+                      )
+                    }
+                  >
+                    ↓
+                  </Button>
+                )}
               </li>
             ))}
           </ol>
@@ -366,70 +378,74 @@ export function PathwayDetailPage() {
       </Card>
       <Card className="p-5">
         <h2 className="font-headline text-headline-md">Course sequence</h2>
-        <div className="mt-4 flex flex-wrap gap-2">
-          <Input
-            aria-label="New pathway stage"
-            placeholder="Optional stage name"
-            value={stageTitle}
-            onChange={(event) => setStageTitle(event.target.value)}
-          />
-          <Button
-            variant="secondary"
-            disabled={!stageTitle.trim()}
-            onClick={() =>
-              void perform(async () => {
-                await createPathwayStage(pathway.id, stageTitle, "");
-                setStageTitle("");
-              })
-            }
-          >
-            Add stage
-          </Button>
-        </div>
-        <div className="mt-3 flex flex-wrap gap-2">
-          <select
-            aria-label="Choose course to add"
-            className="min-h-10 rounded border border-outline-variant bg-surface px-3"
-            value={selectedCourse}
-            onChange={(event) => setSelectedCourse(event.target.value)}
-          >
-            <option value="">Select an existing course</option>
-            {availableCourses.map((course) => (
-              <option key={course.id} value={course.id}>
-                {course.title}
-              </option>
-            ))}
-          </select>
-          <select
-            aria-label="Choose a pathway stage"
-            className="min-h-10 rounded border border-outline-variant bg-surface px-3"
-            value={selectedStage}
-            onChange={(event) => setSelectedStage(event.target.value)}
-          >
-            <option value="">No stage</option>
-            {(pathway.stages ?? []).map((stage) => (
-              <option key={stage.id} value={stage.id}>
-                {stage.title}
-              </option>
-            ))}
-          </select>
-          <Button
-            disabled={!selectedCourse}
-            onClick={() =>
-              void perform(async () => {
-                await addPathwayCourse(
-                  pathway.slug,
-                  Number(selectedCourse),
-                  selectedStage ? Number(selectedStage) : undefined,
-                );
-                setSelectedCourse("");
-                setSelectedStage("");
-              })
-            }
-          >
-            Add course
-          </Button>
-        </div>
+        {isStaff && (
+          <div className="mt-4 flex flex-wrap gap-2">
+            <Input
+              aria-label="New pathway stage"
+              placeholder="Optional stage name"
+              value={stageTitle}
+              onChange={(event) => setStageTitle(event.target.value)}
+            />
+            <Button
+              variant="secondary"
+              disabled={!stageTitle.trim()}
+              onClick={() =>
+                void perform(async () => {
+                  await createPathwayStage(pathway.id, stageTitle, "");
+                  setStageTitle("");
+                })
+              }
+            >
+              Add stage
+            </Button>
+          </div>
+        )}
+        {isStaff && (
+          <div className="mt-3 flex flex-wrap gap-2">
+            <select
+              aria-label="Choose course to add"
+              className="min-h-10 rounded border border-outline-variant bg-surface px-3"
+              value={selectedCourse}
+              onChange={(event) => setSelectedCourse(event.target.value)}
+            >
+              <option value="">Select an existing course</option>
+              {availableCourses.map((course) => (
+                <option key={course.id} value={course.id}>
+                  {course.title}
+                </option>
+              ))}
+            </select>
+            <select
+              aria-label="Choose a pathway stage"
+              className="min-h-10 rounded border border-outline-variant bg-surface px-3"
+              value={selectedStage}
+              onChange={(event) => setSelectedStage(event.target.value)}
+            >
+              <option value="">No stage</option>
+              {(pathway.stages ?? []).map((stage) => (
+                <option key={stage.id} value={stage.id}>
+                  {stage.title}
+                </option>
+              ))}
+            </select>
+            <Button
+              disabled={!selectedCourse}
+              onClick={() =>
+                void perform(async () => {
+                  await addPathwayCourse(
+                    pathway.slug,
+                    Number(selectedCourse),
+                    selectedStage ? Number(selectedStage) : undefined,
+                  );
+                  setSelectedCourse("");
+                  setSelectedStage("");
+                })
+              }
+            >
+              Add course
+            </Button>
+          </div>
+        )}
         {links.length === 0 ? (
           <div className="mt-4">
             <EmptyState
@@ -465,60 +481,62 @@ export function PathwayDetailPage() {
                     {link.course.short_description}
                   </p>
                 </div>
-                <div className="flex gap-2">
-                  <Button
-                    variant="secondary"
-                    disabled={index === 0}
-                    aria-label={`Move ${link.course.title} earlier`}
-                    onClick={() =>
-                      void perform(() =>
-                        reorderPathwayCourses(
-                          pathway.slug,
-                          links.map((item, position) =>
-                            position === index
-                              ? links[index - 1].id
-                              : position === index - 1
-                                ? link.id
-                                : item.id,
+                {isStaff && (
+                  <div className="flex gap-2">
+                    <Button
+                      variant="secondary"
+                      disabled={index === 0}
+                      aria-label={`Move ${link.course.title} earlier`}
+                      onClick={() =>
+                        void perform(() =>
+                          reorderPathwayCourses(
+                            pathway.slug,
+                            links.map((item, position) =>
+                              position === index
+                                ? links[index - 1].id
+                                : position === index - 1
+                                  ? link.id
+                                  : item.id,
+                            ),
                           ),
-                        ),
-                      )
-                    }
-                  >
-                    ↑
-                  </Button>
-                  <Button
-                    variant="secondary"
-                    disabled={index === links.length - 1}
-                    aria-label={`Move ${link.course.title} later`}
-                    onClick={() =>
-                      void perform(() =>
-                        reorderPathwayCourses(
-                          pathway.slug,
-                          links.map((item, position) =>
-                            position === index
-                              ? links[index + 1].id
-                              : position === index + 1
-                                ? link.id
-                                : item.id,
+                        )
+                      }
+                    >
+                      ↑
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      disabled={index === links.length - 1}
+                      aria-label={`Move ${link.course.title} later`}
+                      onClick={() =>
+                        void perform(() =>
+                          reorderPathwayCourses(
+                            pathway.slug,
+                            links.map((item, position) =>
+                              position === index
+                                ? links[index + 1].id
+                                : position === index + 1
+                                  ? link.id
+                                  : item.id,
+                            ),
                           ),
-                        ),
-                      )
-                    }
-                  >
-                    ↓
-                  </Button>
-                  <Button
-                    variant="danger"
-                    onClick={() =>
-                      void perform(() =>
-                        removePathwayCourse(pathway.slug, link.id),
-                      )
-                    }
-                  >
-                    Remove
-                  </Button>
-                </div>
+                        )
+                      }
+                    >
+                      ↓
+                    </Button>
+                    <Button
+                      variant="danger"
+                      onClick={() =>
+                        void perform(() =>
+                          removePathwayCourse(pathway.slug, link.id),
+                        )
+                      }
+                    >
+                      Remove
+                    </Button>
+                  </div>
+                )}
               </li>
             ))}
           </ol>

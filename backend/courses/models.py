@@ -1,8 +1,81 @@
+from pathlib import Path
+import zipfile
+
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
+from django.core.validators import FileExtensionValidator
 from django.db import models
 from django.utils.text import slugify
+from PIL import Image, UnidentifiedImageError
+
+from config.validators import validate_public_image_size
+
+
+MAX_LEARNING_RESOURCE_FILE_BYTES = 50 * 1024 * 1024
+ALLOWED_LEARNING_RESOURCE_EXTENSIONS = {
+    ".pdf",
+    ".txt",
+    ".md",
+    ".zip",
+    ".docx",
+    ".pptx",
+    ".xlsx",
+    ".png",
+    ".jpg",
+    ".jpeg",
+    ".py",
+    ".js",
+    ".css",
+    ".mp4",
+    ".webm",
+}
+
+
+def validate_learning_resource_file(upload):
+    """Reject oversized or active-content uploads before public media storage."""
+    if upload.size > MAX_LEARNING_RESOURCE_FILE_BYTES:
+        raise ValidationError("Learning resource files must be 50 MB or smaller.")
+    extension = Path(upload.name).suffix.lower()
+    if extension not in ALLOWED_LEARNING_RESOURCE_EXTENSIONS:
+        raise ValidationError("This learning resource file type is not allowed.")
+
+    try:
+        if extension == ".pdf":
+            if upload.read(5) != b"%PDF-":
+                raise ValidationError("The uploaded file is not a valid PDF.")
+        elif extension in {".zip", ".docx", ".pptx", ".xlsx"}:
+            if not zipfile.is_zipfile(upload):
+                raise ValidationError("The uploaded file is not a valid ZIP document.")
+        elif extension in {".png", ".jpg", ".jpeg"}:
+            with Image.open(upload) as image:
+                expected_format = "PNG" if extension == ".png" else "JPEG"
+                if image.format != expected_format:
+                    raise ValidationError(
+                        "The uploaded image content does not match its extension."
+                    )
+                image.verify()
+        elif extension == ".mp4":
+            upload.seek(4)
+            if upload.read(4) != b"ftyp":
+                raise ValidationError("The uploaded file is not an MP4 video.")
+        elif extension == ".webm":
+            if upload.read(4) != b"\x1a\x45\xdf\xa3":
+                raise ValidationError("The uploaded file is not a WebM video.")
+        else:
+            upload.read().decode("utf-8")
+    except (
+        UnicodeDecodeError,
+        UnidentifiedImageError,
+        Image.DecompressionBombError,
+        OSError,
+        zipfile.BadZipFile,
+    ) as error:
+        raise ValidationError(
+            "The learning resource content does not match its supported type."
+        ) from error
+    finally:
+        upload.seek(0)
 
 
 class Course(models.Model):
@@ -26,7 +99,11 @@ class Course(models.Model):
     slug = models.SlugField(max_length=180, unique=True)
     description = models.TextField()
     short_description = models.CharField(max_length=320)
-    thumbnail = models.ImageField(upload_to="course-thumbnails/", blank=True)
+    thumbnail = models.ImageField(
+        upload_to="course-thumbnails/",
+        blank=True,
+        validators=[validate_public_image_size],
+    )
     difficulty = models.CharField(
         max_length=20, choices=Difficulty.choices, default=Difficulty.BEGINNER
     )
@@ -44,6 +121,10 @@ class Course(models.Model):
     learning_progress = GenericRelation(
         "activities.ProgressRecord",
         related_query_name="course_progress",
+    )
+    learning_resources = GenericRelation(
+        "courses.LearningResource",
+        related_query_name="course_resource",
     )
 
     class Meta:
@@ -81,6 +162,10 @@ class CourseSection(models.Model):
         "activities.ProgressRecord",
         related_query_name="section_progress",
     )
+    learning_resources = GenericRelation(
+        "courses.LearningResource",
+        related_query_name="section_resource",
+    )
 
     class Meta:
         ordering = ["display_order", "id"]
@@ -108,6 +193,10 @@ class CourseTopic(models.Model):
     learning_progress = GenericRelation(
         "activities.ProgressRecord",
         related_query_name="topic_progress",
+    )
+    learning_resources = GenericRelation(
+        "courses.LearningResource",
+        related_query_name="topic_resource",
     )
 
     class Meta:
@@ -164,6 +253,10 @@ class Lesson(models.Model):
         "activities.ProgressRecord",
         related_query_name="lesson_progress",
     )
+    learning_resources = GenericRelation(
+        "courses.LearningResource",
+        related_query_name="lesson_resource",
+    )
 
     class Meta:
         ordering = ["display_order", "id"]
@@ -210,7 +303,19 @@ class LearningResource(models.Model):
     resource_type = models.CharField(
         max_length=20, choices=ResourceType.choices, default=ResourceType.DOCUMENT
     )
-    file = models.FileField(upload_to="learning-resources/", blank=True)
+    file = models.FileField(
+        upload_to="learning-resources/",
+        blank=True,
+        validators=[
+            FileExtensionValidator(
+                allowed_extensions=[
+                    extension.removeprefix(".")
+                    for extension in sorted(ALLOWED_LEARNING_RESOURCE_EXTENSIONS)
+                ]
+            ),
+            validate_learning_resource_file,
+        ],
+    )
     external_url = models.URLField(blank=True)
     metadata = models.JSONField(default=dict, blank=True)
     content_type = models.ForeignKey(
@@ -219,7 +324,7 @@ class LearningResource(models.Model):
         null=True,
         blank=True,
     )
-    object_id = models.PositiveIntegerField(null=True, blank=True)
+    object_id = models.PositiveBigIntegerField(null=True, blank=True)
     content_object = GenericForeignKey("content_type", "object_id")
     created_at = models.DateTimeField(auto_now_add=True)
 

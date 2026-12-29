@@ -5,6 +5,8 @@ from rest_framework import serializers
 from courses.models import Course
 from courses.serializers import CourseListSerializer
 
+from activities.serializers import visible_activity_placements
+
 from .models import AcademicProgramme, ProgrammeNode, ProgrammeNodeCourse
 
 
@@ -27,6 +29,7 @@ class ProgrammeNodeCourseSerializer(serializers.ModelSerializer):
 class ProgrammeNodeTreeSerializer(serializers.ModelSerializer):
     children = serializers.SerializerMethodField()
     courses = serializers.SerializerMethodField()
+    activities = serializers.SerializerMethodField()
 
     class Meta:
         model = ProgrammeNode
@@ -39,20 +42,38 @@ class ProgrammeNodeTreeSerializer(serializers.ModelSerializer):
             "display_order",
             "children",
             "courses",
+            "activities",
         ]
 
     def get_children(self, obj):
-        children = obj.children.all()
+        children_by_parent = self.context.get("_programme_children_by_parent")
+        children = (
+            children_by_parent.get(obj.pk, [])
+            if children_by_parent is not None
+            else obj.children.all()
+        )
         return ProgrammeNodeTreeSerializer(
             children, many=True, context=self.context
         ).data
 
     def get_courses(self, obj):
+        links = list(obj.course_links.all())
+        request = self.context.get("request")
+        if request is None or not request.user.is_staff:
+            links = [
+                link
+                for link in links
+                if link.course.publication_status
+                == Course.PublicationStatus.PUBLISHED
+            ]
         return ProgrammeNodeCourseSerializer(
-            obj.course_links.select_related("course").all(),
+            links,
             many=True,
             context=self.context,
         ).data
+
+    def get_activities(self, obj):
+        return visible_activity_placements(obj, self.context)
 
 
 class AcademicProgrammeListSerializer(serializers.ModelSerializer):
@@ -84,12 +105,24 @@ class AcademicProgrammeDetailSerializer(AcademicProgrammeListSerializer):
         fields = AcademicProgrammeListSerializer.Meta.fields + ["structure"]
 
     def get_structure(self, obj):
-        roots = obj.nodes.filter(parent__isnull=True).prefetch_related(
-            "children__children",
+        nodes = list(
+            obj.nodes.select_related("parent")
+            .prefetch_related(
             "course_links__course",
+                "activity_placements__activity__assessment",
+            )
+            .order_by("display_order", "id")
         )
+        children_by_parent = {}
+        for node in nodes:
+            children_by_parent.setdefault(node.parent_id, []).append(node)
         return ProgrammeNodeTreeSerializer(
-            roots, many=True, context=self.context
+            children_by_parent.get(None, []),
+            many=True,
+            context={
+                **self.context,
+                "_programme_children_by_parent": children_by_parent,
+            },
         ).data
 
 
@@ -151,6 +184,7 @@ class ProgrammeNodeSerializer(serializers.ModelSerializer):
         write_only=True,
     )
     course_links = ProgrammeNodeCourseSerializer(many=True, read_only=True)
+    activities = serializers.SerializerMethodField()
 
     class Meta:
         model = ProgrammeNode
@@ -163,6 +197,7 @@ class ProgrammeNodeSerializer(serializers.ModelSerializer):
             "description",
             "display_order",
             "course_links",
+            "activities",
         ]
         read_only_fields = ["id"]
 
@@ -193,6 +228,9 @@ class ProgrammeNodeSerializer(serializers.ModelSerializer):
                 {"display_order": "Display order cannot be negative."}
             )
         return attrs
+
+    def get_activities(self, obj):
+        return visible_activity_placements(obj, self.context)
 
     def create(self, validated_data):
         instance = ProgrammeNode(**validated_data)

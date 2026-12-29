@@ -5,3 +5,4 @@ Django==5.2.20
 psycopg==3.3.11
 psycopg-binary==3.3.11
 Pillow==12.3.0
+gunicorn==23.0.0

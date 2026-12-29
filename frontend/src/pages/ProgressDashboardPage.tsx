@@ -4,8 +4,10 @@ import { Badge } from "../components/Badge";
 import { Card } from "../components/Card";
 import { ProgressBar } from "../components/ProgressBar";
 import { EmptyState, LoadingState } from "../components/States";
+import { ApiError } from "../services/apiClient";
 import { getProgressSummary } from "../services/activityService";
 import type { ProgressSummary } from "../types/activities";
+import { useCurrentSession } from "../hooks/useCurrentSession";
 
 export function ProgressDashboardPage({
   title = "Dashboard",
@@ -15,23 +17,42 @@ export function ProgressDashboardPage({
   const [summary, setSummary] = useState<ProgressSummary | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [authRequiredAfterRequest, setAuthRequiredAfterRequest] =
+    useState(false);
+  const {
+    session,
+    isLoading: sessionLoading,
+    error: sessionError,
+  } = useCurrentSession();
 
   useEffect(() => {
+    if (sessionLoading || !session?.authenticated) return;
+
     let active = true;
     getProgressSummary()
       .then((response) => active && setSummary(response))
-      .catch(
-        (cause: unknown) =>
-          active &&
+      .catch((cause: unknown) => {
+        if (!active) return;
+        if (cause instanceof ApiError && cause.status === 403) {
+          setAuthRequiredAfterRequest(true);
+        } else {
           setError(
             cause instanceof Error ? cause.message : "Unable to load progress.",
-          ),
-      )
+          );
+        }
+      })
       .finally(() => active && setLoading(false));
     return () => {
       active = false;
     };
-  }, []);
+  }, [session, sessionError, sessionLoading]);
+
+  const isLoading =
+    sessionLoading || (Boolean(session?.authenticated) && loading);
+  const authRequired =
+    authRequiredAfterRequest ||
+    (!sessionLoading && !session?.authenticated && !sessionError);
+  const displayedError = sessionError || error;
 
   return (
     <div className="flex flex-col gap-6">
@@ -45,11 +66,14 @@ export function ProgressDashboardPage({
           learning activities.
         </p>
       </header>
-      {loading && <LoadingState label="Loading your learning progress" />}
-      {error && (
+      {isLoading && <LoadingState label="Loading your learning progress" />}
+      {(displayedError || authRequired) && (
         <Card className="border-error bg-error-container p-5" role="alert">
-          <p className="text-on-error-container">{error}</p>
-          {error.includes("403") && (
+          <p className="text-on-error-container">
+            {displayedError ||
+              "Sign in to view your private learning progress."}
+          </p>
+          {authRequired && (
             <Link
               to="/login"
               className="mt-2 inline-block font-semibold text-primary underline"
@@ -59,7 +83,7 @@ export function ProgressDashboardPage({
           )}
         </Card>
       )}
-      {!loading && summary && (
+      {!isLoading && session?.authenticated && summary && (
         <>
           <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
             <MetricCard label="Tracked items" value={summary.counts.tracked} />

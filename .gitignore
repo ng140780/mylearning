@@ -18,6 +18,7 @@ backend/.venv/
 # Django
 backend/staticfiles/
 backend/media/
+backend/private-media/
 *.sqlite3
 
 # Node

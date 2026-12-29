@@ -11,6 +11,7 @@ from .views import (
     LearningActivityViewSet,
     QuizAttemptSubmitView,
     QuizViewSet,
+    SubmissionFileDownloadView,
 )
 
 router = DefaultRouter()
@@ -30,6 +31,11 @@ urlpatterns += [
         "submission/<int:submission_id>/grade/",
         GradeSubmissionView.as_view(),
         name="activity-submission-grade",
+    ),
+    path(
+        "submission-files/<int:file_id>/",
+        SubmissionFileDownloadView.as_view(),
+        name="activity-submission-file-download",
     ),
     path(
         "assessments/<int:assessment_id>/components/",

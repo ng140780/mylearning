@@ -1,3 +1,5 @@
+import type { ActivityPlacementSummary } from "./activities";
+
 export type CourseDifficulty = "beginner" | "intermediate" | "advanced";
 export type PublicationStatus = "draft" | "published";
 
@@ -41,6 +43,7 @@ export interface Lesson {
   previous_lesson_id: number | null;
   next_lesson_id: number | null;
   resources: LearningResource[];
+  activities: ActivityPlacementSummary[];
 }
 
 export interface CourseTopic {
@@ -78,6 +81,7 @@ export interface CourseDetail extends CourseListItem {
   updated_at: string;
   sections: CourseSection[];
   resources: LearningResource[];
+  activities: ActivityPlacementSummary[];
 }
 
 export interface PaginatedResponse<TItem> {

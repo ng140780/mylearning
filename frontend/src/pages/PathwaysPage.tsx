@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
+import { StaffOnly } from "../components/StaffOnly";
 import { Input, Select, Textarea } from "../components/FormControls";
 import { EmptyState, LoadingState } from "../components/States";
 import { getPathways, savePathway } from "../services/pathwayService";
@@ -107,32 +108,34 @@ export function PathwaysPage() {
           <option value="advanced">Advanced</option>
         </Select>
       </Card>
-      <Card className="p-5">
-        <h2 className="font-headline text-headline-sm">Create a pathway</h2>
-        <form
-          className="mt-3 grid gap-3 md:grid-cols-2"
-          onSubmit={createPathway}
-        >
-          <Input
-            required
-            aria-label="New pathway title"
-            placeholder="Pathway title"
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-          />
-          <Textarea
-            required
-            aria-label="New pathway description"
-            placeholder="Describe the learning goal"
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-            className="md:row-span-2"
-          />
-          <Button type="submit" disabled={saving || !title.trim()}>
-            {saving ? "Creating…" : "Create pathway"}
-          </Button>
-        </form>
-      </Card>
+      <StaffOnly>
+        <Card className="p-5">
+          <h2 className="font-headline text-headline-sm">Create a pathway</h2>
+          <form
+            className="mt-3 grid gap-3 md:grid-cols-2"
+            onSubmit={createPathway}
+          >
+            <Input
+              required
+              aria-label="New pathway title"
+              placeholder="Pathway title"
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+            />
+            <Textarea
+              required
+              aria-label="New pathway description"
+              placeholder="Describe the learning goal"
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              className="md:row-span-2"
+            />
+            <Button type="submit" disabled={saving || !title.trim()}>
+              {saving ? "Creating…" : "Create pathway"}
+            </Button>
+          </form>
+        </Card>
+      </StaffOnly>
       {error && (
         <p className="text-error" role="alert">
           {error}

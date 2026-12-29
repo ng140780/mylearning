@@ -3,9 +3,11 @@ import { Link, useParams } from "react-router-dom";
 import { Accordion } from "../components/Accordion";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
+import { ActivityLinks } from "../components/ActivityLinks";
 import { EmptyState, LoadingState } from "../components/States";
 import { getCourse, getLesson } from "../services/courseService";
 import { setLessonProgress } from "../services/activityService";
+import { ApiError } from "../services/apiClient";
 import type { CourseDetail, Lesson } from "../types/course";
 
 export function LessonPlayerPage() {
@@ -17,6 +19,7 @@ export function LessonPlayerPage() {
   const [mode, setMode] = useState<"video" | "reading">("reading");
   const [completionError, setCompletionError] = useState("");
   const [completionMessage, setCompletionMessage] = useState("");
+  const [completionNeedsSignIn, setCompletionNeedsSignIn] = useState(false);
   const [savingCompletion, setSavingCompletion] = useState(false);
   const lessonOpenedAt = useRef<number | null>(null);
 
@@ -69,6 +72,9 @@ export function LessonPlayerPage() {
       );
       setCompletionMessage("Lesson completed. Your progress has been saved.");
     } catch (cause) {
+      if (cause instanceof ApiError && cause.status === 403) {
+        setCompletionNeedsSignIn(true);
+      }
       setCompletionError(
         cause instanceof Error
           ? cause.message
@@ -191,6 +197,14 @@ export function LessonPlayerPage() {
             </div>
           </Card>
         )}
+        {lesson.activities.length > 0 && (
+          <Card className="p-5">
+            <h2 className="font-headline text-headline-sm">
+              Learning activities
+            </h2>
+            <ActivityLinks activities={lesson.activities} />
+          </Card>
+        )}
 
         <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
           <div>
@@ -201,7 +215,7 @@ export function LessonPlayerPage() {
             {completionError && (
               <p className="mt-1 text-body-sm text-error" role="alert">
                 {completionError}
-                {completionError.includes("403") && (
+                {completionNeedsSignIn && (
                   <>
                     {" "}
                     <Link to="/login" className="font-semibold underline">

@@ -1,7 +1,6 @@
 import { Navigate, Route, Routes } from "react-router-dom";
 import { AppLayout } from "./layouts/AppLayout";
 import { NotFoundPage } from "./pages/NotFoundPage";
-import { ScreenPlaceholderPage } from "./pages/ScreenPlaceholderPage";
 import { CourseCataloguePage } from "./pages/CourseCataloguePage";
 import { CourseOverviewPage } from "./pages/CourseOverviewPage";
 import { LessonPlayerPage } from "./pages/LessonPlayerPage";
@@ -15,6 +14,9 @@ import { AssignmentPage } from "./pages/AssignmentPage";
 import { ProgressDashboardPage } from "./pages/ProgressDashboardPage";
 import { LoginPage } from "./pages/LoginPage";
 import { AssessmentResultsPage } from "./pages/AssessmentResultsPage";
+import { SettingsPage } from "./pages/SettingsPage";
+import { ResourcesPage } from "./pages/ResourcesPage";
+import { MyLearningPage } from "./pages/MyLearningPage";
 
 /** Keep routed domain pages inside the same responsive Stitch application shell. */
 function App() {
@@ -29,7 +31,7 @@ function App() {
         />
         <Route path="/courses" element={<CourseCataloguePage />} />
         <Route path="/courses/:courseId" element={<CourseOverviewPage />} />
-        <Route path="/learning" element={<ScreenPlaceholderPage />} />
+        <Route path="/learning" element={<MyLearningPage />} />
         <Route path="/lessons/:lessonId" element={<LessonPlayerPage />} />
         <Route path="/pathways" element={<PathwaysPage />} />
         <Route path="/pathways/:pathwayId" element={<PathwayDetailPage />} />
@@ -48,12 +50,12 @@ function App() {
           path="/assessments/:assessmentId"
           element={<AssessmentResultsPage />}
         />
-        <Route path="/resources" element={<ScreenPlaceholderPage />} />
+        <Route path="/resources" element={<ResourcesPage />} />
         <Route
           path="/analytics"
           element={<ProgressDashboardPage title="Progress & analytics" />}
         />
-        <Route path="/settings" element={<ScreenPlaceholderPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

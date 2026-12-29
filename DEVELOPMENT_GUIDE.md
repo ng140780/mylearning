@@ -2,7 +2,9 @@
 
 ## Development workflow
 
-Phase 0 is complete only as planning. Implementation should begin in a new approved phase.
+Phases 0–5 are complete, and Phase 6 integration/security work is locally
+verified. This guide describes the current codebase; wait for explicit user
+approval before beginning any additional phase or deployment.
 
 Recommended workflow:
 
@@ -30,6 +32,7 @@ DATABASE_DESIGN.md
 DEVELOPMENT_GUIDE.md
 PROJECT_PROGRESS.md
 CHANGELOG.md
+DEPLOYMENT.md
 ```
 
 Do not modify files inside `design/` while adapting the interface. Treat it as source-of-truth reference material.
@@ -160,7 +163,9 @@ Before committing:
 - Do not commit secrets or environment files.
 - Do not rewrite shared history without explicit approval.
 
-Before starting implementation, create a checkpoint commit containing only approved planning documents.
+Before each approved phase, inspect the current Git history and worktree. Keep
+each checkpoint focused, never overwrite another contributor's changes, and
+include only intended source/documentation files.
 
 ## How to understand the codebase
 
@@ -190,8 +195,9 @@ Future implementation should include:
 
 ## Approval boundary
 
-Phase 0 planning was approved before implementation began. Phase 5 is the
-current completed phase; do not begin Phase 6 until the user approves it.
+Phase 0 planning and Phases 1–5 were approved and implemented. Phase 6 is
+complete locally; do not begin more implementation or deploy until the user
+approves the next action.
 
 ## Phase 1 startup
 
@@ -327,10 +333,12 @@ Keep activity definitions reusable and learner records user-owned:
   children. Assessment weights remain explicit and are not replaced with the
   equal-weight hierarchy rule.
 
-The browser uses Django session authentication. Login first fetches the CSRF
-cookie, then sends credentials and subsequent mutations with cookies and the
-CSRF header. Progress and submission APIs must always filter by the signed-in
-learner. Staff permissions are required for authoring and marking.
+The browser uses same-origin Django session authentication. Login first fetches
+a CSRF token, then sends credentials and subsequent mutations with cookies and
+the CSRF header. Login is throttled and rotates the CSRF token. Progress and
+submission APIs must always filter by the signed-in learner. Staff permissions
+are required for authoring and marking. Submission files use private storage;
+do not expose `PRIVATE_MEDIA_ROOT` through a static server.
 
 Run the complete Phase 5 verification set:
 
@@ -347,9 +355,61 @@ npm run format:check
 npm run build
 ```
 
-The frontend tests cover page routing, lesson completion, quiz attempt/results,
-assignment submission, progress rendering, and shell interactions. Backend
-tests cover answer validation/grading, ownership, deadlines and availability,
-submission files, manual grades, assessment weights, progress rollups, and
-session login. Review the development media route before production; durable
-file storage is intentionally deferred.
+The frontend tests cover page routing, lesson completion, activity links,
+staff-only controls, quiz attempt/results, assignment submission, progress
+rendering, and shell interactions. Backend tests cover answer
+validation/grading, ownership, deadlines and availability, private submission
+downloads, public upload validation, manual grades, assessment weights,
+progress rollups, session login, health checks, and sample data. Local
+submission storage is private but not a durable object-storage service.
+
+## Phase 6 security and integration workflow
+
+Before changing permissions, session handling, or uploads, trace the complete
+path from the route through view permissions and queryset filtering to the
+serializer and frontend service. API privacy must not depend on frontend
+controls. In particular:
+
+- Use `PublicReadStaffWrite` for public catalogues with staff-only changes.
+- Keep draft content out of public querysets and nested serializers.
+- Scope progress and submissions by `request.user` on every read/write.
+- Keep learner submissions outside `MEDIA_ROOT`; return protected API download
+  URLs rather than direct filesystem media URLs.
+- Preserve Django CSRF protection for session-authenticated mutations. Keep the
+  browser API same-origin unless a separately reviewed CORS/CSRF configuration
+  is required.
+- Run backend migrations on a fresh test database through the normal Django
+  test runner, then check migration drift.
+
+Public learning-resource uploads are staff-managed and still publicly served
+when attached to published content. The Django field validators allow only a
+small extension set, check basic content signatures, and enforce 50 MB. Course
+and pathway images are validated image fields with a 10 MB limit. Learner
+submissions have a separate private 10 MB allowlist. Update the deployment
+`client_max_body_size` and these model validators together if limits change.
+
+Seed all existing demonstration content with:
+
+```bash
+cd backend
+.venv/bin/python manage.py load_demo_data
+```
+
+The wrapper loads the sample course before pathways/programmes because those
+records reference canonical courses. Its component commands are idempotent.
+
+## Deployment preparation
+
+Deployment is not part of local implementation verification. Review
+`DEPLOYMENT.md` before configuring a server. Use
+`backend/production.env.example` only as a variable-name template; generate a
+unique secret, supply the real PostgreSQL URL and hostnames, and keep the live
+environment file outside Git with restricted permissions. Do not enable HSTS
+until HTTPS and all affected subdomains are verified.
+
+The example deployment serves the Vite bundle through Nginx, proxies APIs and
+admin to Gunicorn, exposes only public `MEDIA_ROOT`, and stores private uploads
+outside the Nginx document root. Exercise migrations, backups, restore, health
+probes, permissions, and logs on a non-production Linux environment before a
+live release. No production host or monitoring system is configured by this
+repository.

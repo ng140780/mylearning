@@ -6,6 +6,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.response import Response
 
+from config.permissions import PublicReadStaffWrite
 from courses.models import Course
 from courses.serializers import CourseListSerializer
 
@@ -28,6 +29,7 @@ def is_valid_id_list(value):
 
 
 class AcademicProgrammeViewSet(viewsets.ModelViewSet):
+    permission_classes = [PublicReadStaffWrite]
     lookup_field = "slug"
     lookup_value_regex = r"[-a-zA-Z0-9_]+"
     filter_backends = [SearchFilter, OrderingFilter]
@@ -43,8 +45,12 @@ class AcademicProgrammeViewSet(viewsets.ModelViewSet):
         ).order_by("title", "id")
         publication_status = self.request.query_params.get("publication_status")
         qualification_type = self.request.query_params.get("qualification_type")
-        if publication_status:
+        if self.request.user.is_staff and publication_status:
             queryset = queryset.filter(publication_status=publication_status)
+        elif not self.request.user.is_staff:
+            queryset = queryset.filter(
+                publication_status=AcademicProgramme.PublicationStatus.PUBLISHED
+            )
         elif self.action == "list":
             queryset = queryset.exclude(
                 publication_status=AcademicProgramme.PublicationStatus.ARCHIVED
@@ -110,6 +116,7 @@ class AcademicProgrammeViewSet(viewsets.ModelViewSet):
 
 
 class ProgrammeNodeViewSet(viewsets.ModelViewSet):
+    permission_classes = [PublicReadStaffWrite]
     serializer_class = ProgrammeNodeSerializer
     filter_backends = [OrderingFilter]
     ordering_fields = ["display_order", "title", "node_type"]
@@ -118,6 +125,10 @@ class ProgrammeNodeViewSet(viewsets.ModelViewSet):
         queryset = ProgrammeNode.objects.select_related(
             "programme", "parent"
         ).prefetch_related("course_links__course")
+        if not self.request.user.is_staff:
+            queryset = queryset.filter(
+                programme__publication_status=AcademicProgramme.PublicationStatus.PUBLISHED
+            )
         programme_slug = self.request.query_params.get("programme")
         parent_id = self.request.query_params.get("parent_id")
         if programme_slug:
@@ -231,6 +242,7 @@ class ProgrammeNodeViewSet(viewsets.ModelViewSet):
 class CourseCatalogueViewSet(viewsets.ReadOnlyModelViewSet):
     """Published reusable courses offered by assignment interfaces."""
 
+    permission_classes = [PublicReadStaffWrite]
     serializer_class = CourseListSerializer
     queryset = Course.objects.filter(
         publication_status=Course.PublicationStatus.PUBLISHED

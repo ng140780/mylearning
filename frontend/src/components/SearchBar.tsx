@@ -19,7 +19,7 @@ export function SearchBar() {
       onSubmit={submitSearch}
     >
       <label htmlFor="global-search" className="sr-only">
-        Search courses, modules, or resources
+        Search courses
       </label>
       <span
         className="material-symbols-outlined pointer-events-none absolute left-3 text-[18px] text-outline"
@@ -32,7 +32,7 @@ export function SearchBar() {
         type="search"
         value={query}
         onChange={(event) => setQuery(event.target.value)}
-        placeholder="Search courses, modules, or resources..."
+        placeholder="Search courses..."
         className="bg-surface-container-low pl-9"
       />
     </form>

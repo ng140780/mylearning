@@ -1,48 +1,18 @@
-import { useState } from "react";
-import { IconButton } from "./IconButton";
-import { Modal } from "./Modal";
+import { Link } from "react-router-dom";
 
 export function NotificationButton() {
-  const [isOpen, setIsOpen] = useState(false);
-
   return (
-    <>
-      <div className="relative">
-        <IconButton
-          label="3 unread notifications"
-          onClick={() => setIsOpen(true)}
-        >
-          <span
-            className="material-symbols-outlined text-[20px]"
-            aria-hidden="true"
-          >
-            notifications
-          </span>
-        </IconButton>
-        <span className="absolute right-1.5 top-1.5 size-2 rounded-full bg-primary-container" />
-      </div>
-      <Modal
-        open={isOpen}
-        onClose={() => setIsOpen(false)}
-        title="Notifications"
+    <Link
+      to="/analytics"
+      aria-label="View learning activity and progress"
+      className="flex size-10 items-center justify-center rounded-full text-on-surface-variant hover:bg-surface-container-low focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary"
+    >
+      <span
+        className="material-symbols-outlined text-[20px]"
+        aria-hidden="true"
       >
-        <div className="flex flex-col gap-3">
-          <p className="text-body-md text-on-surface-variant">
-            You have 3 unread notifications.
-          </p>
-          <ul className="flex flex-col gap-2 text-body-sm">
-            <li className="rounded border border-outline-variant p-3">
-              Your next lesson is ready.
-            </li>
-            <li className="rounded border border-outline-variant p-3">
-              Your weekly learning summary is available.
-            </li>
-            <li className="rounded border border-outline-variant p-3">
-              An assignment deadline is approaching.
-            </li>
-          </ul>
-        </div>
-      </Modal>
-    </>
+        notifications
+      </span>
+    </Link>
   );
 }

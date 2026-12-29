@@ -1,17 +1,52 @@
 from decimal import Decimal
+from pathlib import Path
+from uuid import uuid4
+import zipfile
 
 from django.conf import settings
 from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
+from django.core.files.storage import FileSystemStorage
 from django.core.validators import FileExtensionValidator, MaxValueValidator
 from django.db import models
 from django.db.models import Q
 from django.utils import timezone
+from django.utils.deconstruct import deconstructible
+from PIL import Image, UnidentifiedImageError
 
 from courses.models import Course, CourseSection, CourseTopic, Lesson
 from pathways.models import LearningPathway
 from programmes.models import AcademicProgramme, ProgrammeNode
+
+
+MAX_SUBMISSION_FILE_BYTES = 10 * 1024 * 1024
+ALLOWED_SUBMISSION_EXTENSIONS = {
+    ".pdf",
+    ".txt",
+    ".md",
+    ".zip",
+    ".html",
+    ".css",
+    ".js",
+    ".py",
+    ".png",
+    ".jpg",
+    ".jpeg",
+}
+
+
+@deconstructible
+class PrivateSubmissionStorage(FileSystemStorage):
+    """Keep learner submissions outside Django's public media directory."""
+
+    def __init__(self):
+        super().__init__(location=settings.PRIVATE_MEDIA_ROOT)
+
+
+def submission_file_upload_path(instance, filename):
+    extension = Path(filename).suffix.lower()
+    return f"activity-submissions/{uuid4().hex}{extension}"
 
 
 class LearningActivity(models.Model):
@@ -450,9 +485,41 @@ class QuizAnswer(models.Model):
 
 
 def validate_submission_file(upload):
-    max_bytes = 10 * 1024 * 1024
-    if upload.size > max_bytes:
+    if upload.size > MAX_SUBMISSION_FILE_BYTES:
         raise ValidationError("Each submission file must be 10 MB or smaller.")
+    extension = Path(upload.name).suffix.lower()
+    if extension not in ALLOWED_SUBMISSION_EXTENSIONS:
+        raise ValidationError("This submission file type is not allowed.")
+
+    try:
+        if extension == ".pdf":
+            if upload.read(5) != b"%PDF-":
+                raise ValidationError("The uploaded file is not a valid PDF.")
+        elif extension == ".zip":
+            if not zipfile.is_zipfile(upload):
+                raise ValidationError("The uploaded file is not a valid ZIP archive.")
+        elif extension in {".png", ".jpg", ".jpeg"}:
+            with Image.open(upload) as image:
+                expected_format = "PNG" if extension == ".png" else "JPEG"
+                if image.format != expected_format:
+                    raise ValidationError(
+                        "The uploaded image content does not match its extension."
+                    )
+                image.verify()
+        else:
+            upload.read().decode("utf-8")
+    except (
+        UnicodeDecodeError,
+        UnidentifiedImageError,
+        Image.DecompressionBombError,
+        OSError,
+        zipfile.BadZipFile,
+    ) as error:
+        raise ValidationError(
+            "The uploaded file content does not match its supported type."
+        ) from error
+    finally:
+        upload.seek(0)
 
 
 class ActivitySubmission(models.Model):
@@ -505,7 +572,8 @@ class SubmissionFile(models.Model):
         ActivitySubmission, related_name="files", on_delete=models.CASCADE
     )
     file = models.FileField(
-        upload_to="activity-submissions/",
+        upload_to=submission_file_upload_path,
+        storage=PrivateSubmissionStorage(),
         validators=[
             FileExtensionValidator(
                 allowed_extensions=[

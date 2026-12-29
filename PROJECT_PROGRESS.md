@@ -2,16 +2,17 @@
 
 ## Current phase
 
-**Phase 5: Learning activities and learner progress**
+**Phase 6: Final integration, security and deployment preparation**
 
-Status: **Implementation and verification complete — awaiting approval before Phase 6**
+Status: **Implementation and local verification complete — awaiting approval**
 
 Phase 2 Git checkpoint: `333ba7a feat: implement Phase 2 design shell and navigation`
 Phase 3 Git checkpoint: `b18e210 feat: implement Phase 3 course management and learning experience`
+Phase 5 Git checkpoint: `550790c feat: implement learning activities and learner progress`
 
-Phase 5 implementation and verification are complete. The requested Git
-checkpoint is included with this phase. The original `design/` exports remain
-unchanged.
+Phase 6 implementation and verification are complete. The Phase 6 Git
+checkpoint is recorded in the corresponding phase commit. No production
+deployment was performed. The original `design/` exports remain unchanged.
 
 ## Development phases
 
@@ -130,14 +131,70 @@ unchanged.
   frontend production build, Django migration drift check, and Django system
   check. Frontend lint exits successfully; existing React effect-state
   warnings remain in the course catalogue, course overview, and lesson player.
+- Reviewed the actual Phase 1–5 code, API routes, permissions, model
+  relationships, migrations, tests, and current frontend behavior rather than
+  relying on earlier phase notes.
+- Restricted pathway and programme changes to authenticated staff; public
+  catalogue/detail responses now hide draft and archived records and draft
+  nested course content.
+- Kept course, section, topic, lesson, and resource APIs public-read/staff-write
+  while filtering non-published content and preventing draft course/resource
+  discovery through nested responses.
+- Moved learner submission files to a separate private filesystem root with
+  generated filenames, file-size/type/content checks, and owner-or-staff
+  authenticated download responses. Public resource uploads now reject active
+  HTML/SVG content and enforce an allowlist and size limit; public thumbnail
+  uploads are size-limited.
+- Added CSRF-protected, throttled login; explicit anonymous session status;
+  CSRF token rotation; same-origin frontend requests; and development API/media
+  proxies. Frontend errors retain HTTP status for authentication handling.
+- Connected activity placement summaries to course, lesson, and programme
+  screens; replaced the fake profile/notification data with account-backed
+  profile/settings behavior and a real analytics link.
+- Replaced the My Learning and Resource Library placeholders with real
+  progress/resource API screens and gated pathway/programme authoring controls
+  behind the staff session state.
+- Added database readiness and liveness health probes and reduced progress
+  summary query repetition by prefetching generic targets.
+- Required production Django secret, database URL, exact allowed hosts, and
+  explicit trusted origins; enabled secure cookie/HTTPS defaults, rejected
+  wildcard hosts/origins, added connection health checks and console logging,
+  and kept HSTS opt-in pending host verification.
+- Added Gunicorn, a production environment template, Linux/Nginx/systemd
+  examples, a deployment checklist, health monitoring guidance, and
+  PostgreSQL/public/private-media backup and restore instructions.
+- Added migrations for private submission storage, generic resource object IDs,
+  safe public-resource validators, and public thumbnail size validators.
+- Added the idempotent `load_demo_data` wrapper, preserving the existing course,
+  pathway, and programme seed commands.
+- Added regression/security tests for anonymous/staff permissions, hidden
+  drafts, login CSRF/session status, private file ownership and serving, safe
+  uploads, health readiness, progress target links, and repeatable seed data.
+- Live integration testing found the local development database had unapplied
+  Phase 5 migrations; applying the checked-in migrations restored the course
+  API without discarding data.
+- Avoided unnecessary anonymous progress-summary requests by checking the
+  current session before requesting private learner data; added a regression
+  assertion for this behavior.
+- Verified the frontend and API health endpoints, catalogue-to-course-to-lesson
+  navigation, mobile slide-over navigation, and horizontal overflow at 390px
+  mobile and 1366px desktop widths.
+- Final validation: all 42 backend tests and 28 frontend tests pass; the
+  frontend TypeScript production build, Django migration/system checks,
+  production security check, and Gunicorn configuration check pass.
+- Frontend lint exits successfully with the same three existing
+  `react(set-state-in-effect)` warnings in course catalogue, overview, and
+  lesson player. No browser console errors or failing API responses remained
+  in the final live route checks.
 
 ## Pending tasks
 
-- Review and approve Phase 5 before any Phase 6 work.
-- Phase 6 deployment and production configuration remain outside this
-  checkpoint.
-- Create activities and learner accounts through staff tools; Phase 5 does not
-  create demonstration activity content or credentials.
+- Review Phase 6 and approve any future work explicitly.
+- Production still requires real secret management, PostgreSQL, DNS/TLS,
+  service permissions, backups/restore drills, monitoring, and an operator
+  review of the deployment examples.
+- Create staff/learner accounts through controlled administrative procedures;
+  demo data does not create activities, users, or credentials.
 
 ## Known issues
 
@@ -146,8 +203,8 @@ unchanged.
   the locally installed Tailwind build.
 - The HTML exports contain no application framework components or production routing.
 - Interactive controls are DOM-only demonstrations.
-- Several routes not included in Phase 5 (including general settings and
-  resources) still use presentation-only placeholder content.
+- Account registration, password reset/recovery, and staff invitation are not
+  implemented; accounts must be created administratively.
 - Session authentication uses Django's default user model; account
   registration and password recovery are not included.
 - Activity authoring is staff-only and currently uses Django admin and the
@@ -156,22 +213,33 @@ unchanged.
   semantic grading is not implemented.
 - Aggregate progress uses equal weighting for hierarchy children, while
   assessment components use their configured percentage weights.
-- Uploaded submission media is served from Django's development media route;
-  production file storage is deferred.
+- Uploaded submission files use local private filesystem storage; durable
+  object storage, malware scanning, backup automation, and restore monitoring
+  are not configured.
+- The public resource and thumbnail upload rules are enforced in Django, but
+  uploaded public course assets still live on local disk and need host-specific
+  retention/backup controls.
+- Deployment examples have not been tested on a real Linux host or against a
+  real TLS endpoint. HSTS is intentionally disabled by default.
+- Database readiness and application liveness endpoints exist, but no external
+  monitoring/alerting service is configured.
 - The component sticker sheet described in the design system is missing.
 - The sample database contains a web-development course but no Python course;
   therefore the Python learning pathway intentionally has no course links.
 - The sample Box Model lesson has no real video URL and displays a clearly
   marked placeholder state.
-- Mobile browser visual verification should be repeated after real asset and
-  course data rendering.
+- Browser verification covered the sample course at mobile and desktop widths;
+  not every route or every intermediate tablet breakpoint received a manual
+  visual comparison against PNG previews.
 
 ## Next steps
 
-1. Review the Phase 5 implementation and verification results.
-2. Approve Phase 6 explicitly before deployment or production work begins.
-3. Keep progress learner-owned and content canonical in all future work.
+1. Review the Phase 6 implementation, tests, and deployment limitations.
+2. Wait for explicit approval before starting another development phase.
+3. If deployment is separately approved, validate the documented procedure on
+   a non-production Linux environment before any live release.
 
 ## Approval checkpoint
 
-**Phase 5 is complete. Do not start Phase 6 until the user approves.**
+**Phase 6 is locally complete. Do not start further implementation or deploy
+the application until the user approves.**

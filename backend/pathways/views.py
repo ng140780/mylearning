@@ -7,6 +7,7 @@ from rest_framework.exceptions import ValidationError
 from rest_framework.filters import OrderingFilter, SearchFilter
 from rest_framework.response import Response
 
+from config.permissions import PublicReadStaffWrite
 from .models import LearningPathway, PathwayStage
 from .serializers import (
     PathwayCourseSerializer,
@@ -26,6 +27,7 @@ def is_valid_id_list(value):
 
 
 class LearningPathwayViewSet(viewsets.ModelViewSet):
+    permission_classes = [PublicReadStaffWrite]
     lookup_field = "slug"
     lookup_value_regex = r"[-a-zA-Z0-9_]+"
     filter_backends = [SearchFilter, OrderingFilter]
@@ -38,8 +40,12 @@ class LearningPathwayViewSet(viewsets.ModelViewSet):
         ).prefetch_related("stages", "course_links__course").order_by("title", "id")
         publication_status = self.request.query_params.get("publication_status")
         difficulty = self.request.query_params.get("difficulty")
-        if publication_status:
+        if self.request.user.is_staff and publication_status:
             queryset = queryset.filter(publication_status=publication_status)
+        elif not self.request.user.is_staff:
+            queryset = queryset.filter(
+                publication_status=LearningPathway.PublicationStatus.PUBLISHED
+            )
         elif self.action == "list":
             queryset = queryset.exclude(
                 publication_status=LearningPathway.PublicationStatus.ARCHIVED
@@ -187,12 +193,17 @@ class LearningPathwayViewSet(viewsets.ModelViewSet):
 
 
 class PathwayStageViewSet(viewsets.ModelViewSet):
+    permission_classes = [PublicReadStaffWrite]
     serializer_class = PathwayStageSerializer
     filter_backends = [OrderingFilter]
     ordering_fields = ["display_order", "title"]
 
     def get_queryset(self):
         queryset = PathwayStage.objects.select_related("pathway")
+        if not self.request.user.is_staff:
+            queryset = queryset.filter(
+                pathway__publication_status=LearningPathway.PublicationStatus.PUBLISHED
+            )
         pathway_slug = self.request.query_params.get("pathway")
         if pathway_slug:
             queryset = queryset.filter(pathway__slug=pathway_slug)

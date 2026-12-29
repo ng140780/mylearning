@@ -1,8 +1,10 @@
 import random
 from decimal import Decimal
 
+from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
 from django.db.models import Count, Max, Q
+from django.http import FileResponse, Http404
 from django.shortcuts import get_object_or_404
 from django.utils import timezone
 from rest_framework import status, viewsets
@@ -29,6 +31,7 @@ from .models import (
     QuizConfiguration,
     QuizQuestion,
     SubmissionFile,
+    validate_submission_file,
 )
 from .permissions import PublishedActivityReadOnly
 from .progress import get_progress, refresh_all_progress, set_progress
@@ -434,6 +437,11 @@ class AssignmentViewSet(viewsets.ReadOnlyModelViewSet):
         }:
             raise ValidationError({"status": "Submissions can be saved as draft or submitted."})
         files = request.FILES.getlist("files")
+        for uploaded_file in files:
+            try:
+                validate_submission_file(uploaded_file)
+            except DjangoValidationError as error:
+                raise ValidationError({"files": error.messages}) from error
         text = request.data.get("submission_text", "")
         repository_url = request.data.get("repository_url", "")
         try:
@@ -471,7 +479,9 @@ class AssignmentViewSet(viewsets.ReadOnlyModelViewSet):
             file_record = SubmissionFile(
                 submission=submission,
                 file=uploaded_file,
-                original_name=uploaded_file.name,
+                original_name=uploaded_file.name.replace("\\", "/").rsplit("/", 1)[-1][
+                    :255
+                ],
             )
             file_record.full_clean()
             file_record.save()
@@ -547,6 +557,36 @@ class GradeSubmissionView(APIView):
         return Response(ActivitySubmissionSerializer(submission).data)
 
 
+class SubmissionFileDownloadView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, file_id):
+        submission_file = get_object_or_404(
+            SubmissionFile.objects.select_related("submission"),
+            pk=file_id,
+        )
+        if (
+            not request.user.is_staff
+            and submission_file.submission.learner_id != request.user.id
+        ):
+            raise Http404
+        if not submission_file.file:
+            raise Http404
+        try:
+            file_handle = submission_file.file.open("rb")
+        except FileNotFoundError as error:
+            raise Http404 from error
+        response = FileResponse(
+            file_handle,
+            as_attachment=True,
+            filename=submission_file.original_name,
+            content_type="application/octet-stream",
+        )
+        response["Cache-Control"] = "private, no-store"
+        response["X-Content-Type-Options"] = "nosniff"
+        return response
+
+
 class AssessmentViewSet(viewsets.ReadOnlyModelViewSet):
     permission_classes = [IsAuthenticatedOrReadOnly]
     serializer_class = AssessmentSerializer
@@ -619,12 +659,17 @@ class ProgressSummaryView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        records = ProgressRecord.objects.filter(learner=request.user).select_related(
-            "content_type"
+        records = list(
+            ProgressRecord.objects.filter(learner=request.user)
+            .select_related("content_type")
+            .prefetch_related("target")
         )
+        grouped_records = {}
+        for record in records:
+            grouped_records.setdefault(record.content_type.model, []).append(record)
         grouped = {
             model_name: ProgressRecordSerializer(
-                records.filter(content_type__model=model_name),
+                grouped_records.get(model_name, []),
                 many=True,
             ).data
             for model_name in [
@@ -633,18 +678,19 @@ class ProgressSummaryView(APIView):
                 "programmenode",
             ]
         }
-        all_records = list(records)
-        tracked_units = records.filter(
-            Q(content_type__model="lesson")
-            | (
-                Q(content_type__model="learningactivity")
-                & ~Q(
-                    object_id__in=Assessment.objects.values_list(
-                        "activity_id", flat=True
-                    )
-                )
-            )
+        all_records = records
+        assessment_activity_ids = set(
+            Assessment.objects.values_list("activity_id", flat=True)
         )
+        tracked_units = [
+            item
+            for item in all_records
+            if item.content_type.model == "lesson"
+            or (
+                item.content_type.model == "learningactivity"
+                and item.object_id not in assessment_activity_ids
+            )
+        ]
         completed_count = sum(
             item.status == ProgressRecord.Status.COMPLETED
             for item in all_records
@@ -664,7 +710,12 @@ class ProgressSummaryView(APIView):
                 },
                 "by_type": grouped,
                 "recent": ProgressRecordSerializer(
-                    records.order_by("-updated_at")[:8], many=True
+                    sorted(
+                        records,
+                        key=lambda item: item.updated_at,
+                        reverse=True,
+                    )[:8],
+                    many=True,
                 ).data,
             }
         )
@@ -677,7 +728,7 @@ class ProgressRecordViewSet(viewsets.ReadOnlyModelViewSet):
     def get_queryset(self):
         return ProgressRecord.objects.filter(
             learner=self.request.user
-        ).select_related("content_type")
+        ).select_related("content_type").prefetch_related("target")
 
 
 class LessonProgressView(APIView):

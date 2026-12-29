@@ -1,4 +1,5 @@
 import type { CourseListItem } from "./course";
+import type { ActivityPlacementSummary } from "./activities";
 import type { ManagedPublicationStatus } from "./pathway";
 
 export interface ProgrammeCourseLink {
@@ -16,6 +17,7 @@ export interface ProgrammeNode {
   display_order: number;
   children: ProgrammeNode[];
   courses: ProgrammeCourseLink[];
+  activities: ActivityPlacementSummary[];
 }
 
 export interface AcademicProgramme {

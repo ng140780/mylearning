@@ -1,0 +1,51 @@
+server {
+    listen 80;
+    server_name mylearning.example.com;
+    return 301 https://$host$request_uri;
+}
+
+server {
+    listen 443 ssl;
+    server_name mylearning.example.com;
+
+    ssl_certificate /etc/letsencrypt/live/mylearning.example.com/fullchain.pem;
+    ssl_certificate_key /etc/letsencrypt/live/mylearning.example.com/privkey.pem;
+
+    client_max_body_size 50m;
+
+    root /srv/mylearning/frontend/dist;
+    index index.html;
+
+    location /api/ {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        # Overwrite this header so Django does not trust a client-supplied value.
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location /admin/ {
+        proxy_pass http://127.0.0.1:8000;
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        proxy_set_header X-Forwarded-Proto $scheme;
+    }
+
+    location /static/ {
+        alias /srv/mylearning/backend/staticfiles/;
+        add_header X-Content-Type-Options nosniff always;
+    }
+
+    # This directory contains public course resources only. Never alias the
+    # separate PRIVATE_MEDIA_ROOT used for learner submission files.
+    location /media/ {
+        alias /srv/mylearning/backend/media/;
+        add_header X-Content-Type-Options nosniff always;
+    }
+
+    location / {
+        try_files $uri $uri/ /index.html;
+    }
+}

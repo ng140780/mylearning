@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
+import { StaffOnly } from "../components/StaffOnly";
 import { Input, Select, Textarea } from "../components/FormControls";
 import { EmptyState, LoadingState } from "../components/States";
 import { saveProgramme, getProgrammes } from "../services/programmeService";
@@ -114,41 +115,43 @@ export function ProgrammesPage() {
           <option>Custom qualification</option>
         </Select>
       </Card>
-      <Card className="p-5">
-        <h2 className="font-headline text-headline-sm">Create a programme</h2>
-        <form
-          className="mt-3 grid gap-3 md:grid-cols-2"
-          onSubmit={createProgramme}
-        >
-          <Input
-            required
-            aria-label="New programme title"
-            placeholder="Programme title"
-            value={title}
-            onChange={(event) => setTitle(event.target.value)}
-          />
-          <Select
-            aria-label="New programme qualification"
-            value={newQualification}
-            onChange={(event) => setNewQualification(event.target.value)}
+      <StaffOnly>
+        <Card className="p-5">
+          <h2 className="font-headline text-headline-sm">Create a programme</h2>
+          <form
+            className="mt-3 grid gap-3 md:grid-cols-2"
+            onSubmit={createProgramme}
           >
-            <option value="">Choose qualification type</option>
-            <option>Bachelor</option>
-            <option>Master</option>
-            <option>Diploma</option>
-            <option>Custom qualification</option>
-          </Select>
-          <Textarea
-            required
-            aria-label="New programme description"
-            placeholder="Programme description"
-            value={description}
-            onChange={(event) => setDescription(event.target.value)}
-            className="md:col-span-2"
-          />
-          <Button type="submit">Create programme</Button>
-        </form>
-      </Card>
+            <Input
+              required
+              aria-label="New programme title"
+              placeholder="Programme title"
+              value={title}
+              onChange={(event) => setTitle(event.target.value)}
+            />
+            <Select
+              aria-label="New programme qualification"
+              value={newQualification}
+              onChange={(event) => setNewQualification(event.target.value)}
+            >
+              <option value="">Choose qualification type</option>
+              <option>Bachelor</option>
+              <option>Master</option>
+              <option>Diploma</option>
+              <option>Custom qualification</option>
+            </Select>
+            <Textarea
+              required
+              aria-label="New programme description"
+              placeholder="Programme description"
+              value={description}
+              onChange={(event) => setDescription(event.target.value)}
+              className="md:col-span-2"
+            />
+            <Button type="submit">Create programme</Button>
+          </form>
+        </Card>
+      </StaffOnly>
       {error && (
         <p className="text-error" role="alert">
           {error}

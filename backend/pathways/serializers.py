@@ -95,7 +95,15 @@ class PathwayDetailSerializer(PathwayListSerializer):
         ]
 
     def get_course_links(self, obj):
-        links = obj.course_links.select_related("course", "stage").all()
+        links = list(obj.course_links.all())
+        request = self.context.get("request")
+        if request is None or not request.user.is_staff:
+            links = [
+                link
+                for link in links
+                if link.course.publication_status
+                == Course.PublicationStatus.PUBLISHED
+            ]
         return PathwayCourseSerializer(
             links,
             many=True,

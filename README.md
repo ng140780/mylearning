@@ -1,12 +1,15 @@
 # MyLearning
 
-MyLearning is a personal e-learning platform for organising independent courses, goal-oriented learning pathways, and flexible academic programmes.
+MyLearning is a personal e-learning platform for organising reusable courses,
+goal-oriented learning pathways, flexible academic programmes, and learner-owned
+progress.
 
-The application will preserve the visual direction of the exported Stitch design in `design/` and will not redesign the interface without approval.
+The React application follows the approved Google Stitch visual reference in
+`design/`. The exports remain unchanged.
 
 ## Technology stack
 
-| Area              | Planned technology             |
+| Area              | Technology                     |
 | ----------------- | ------------------------------ |
 | Frontend          | React, TypeScript, Vite        |
 | Styling           | Tailwind CSS installed locally |
@@ -25,7 +28,7 @@ Courses are linked to pathways and programmes rather than copied. Progress belon
 
 ## Project structure
 
-Phase 0 has produced planning documents at the project root:
+Project and design documentation lives at the project root:
 
 - `STITCH_DESIGN_AUDIT.md`
 - `ARCHITECTURE.md`
@@ -33,18 +36,19 @@ Phase 0 has produced planning documents at the project root:
 - `DEVELOPMENT_GUIDE.md`
 - `PROJECT_PROGRESS.md`
 - `CHANGELOG.md`
+- `DEPLOYMENT.md`
 
 The `design/` directory is the read-only visual source for implementation. It contains 14 HTML screen exports, PNG previews, and local PNG assets.
 
 ## Running the application
 
-The frontend and backend foundations are implemented. Start PostgreSQL and
-configure the environment files before launching the two application servers.
+Start PostgreSQL and configure local environment files before launching the
+frontend and backend development servers.
 
 ```bash
 # Frontend
 cd frontend
-npm install
+npm ci
 npm run dev
 
 # Backend
@@ -56,10 +60,9 @@ python manage.py migrate
 python manage.py runserver
 ```
 
-Start PostgreSQL separately. PostgreSQL 18 is the foundation database used by
-the backend. Local database credentials are supplied through
-`backend/.env` and must never be committed. Use `backend/.env.example` as a
-template.
+Start PostgreSQL separately. Local database credentials are supplied through
+`backend/.env` and must never be committed. The example database credentials
+are development-only.
 
 Copy the environment examples before running locally:
 
@@ -79,7 +82,9 @@ Host: 127.0.0.1
 Port: 5432
 ```
 
-Change these values for a shared or production environment.
+Never reuse the example password or development secret for a shared or
+production environment. See [DEPLOYMENT.md](./DEPLOYMENT.md) for production
+configuration requirements.
 
 ## Application URLs
 
@@ -101,9 +106,10 @@ The React application currently exposes routes such as:
 - `/quizzes/:quizId`
 - `/assignments/:assignmentId`
 
-Quiz, assignment/project, assessment-results, lesson-progress, and analytics
-screens are connected to the Phase 5 APIs. General settings and resources
-remain presentation placeholders.
+Course, lesson, pathway, programme, quiz, assignment/project, assessment,
+resource, account, and progress screens use the available APIs. Private
+progress and submissions require sign-in; pathway and programme authoring
+requires a staff account.
 
 ## Testing
 
@@ -129,7 +135,17 @@ The test suite currently covers:
   assessment weights, and progress rollups.
 - Django health API response behavior.
 - PostgreSQL schema migration availability.
-- Frontend build and lint validation.
+- Private file-download ownership and upload validation.
+- Frontend production build and lint validation.
+
+The Phase 6 validation baseline is 42 backend tests and 28 frontend tests.
+The frontend lint command exits successfully with three existing
+`react(set-state-in-effect)` warnings in course catalogue, overview, and lesson
+player data-loading effects.
+
+Live browser checks also verified the course catalogue, course overview, and
+lesson navigation at 390px mobile and 1366px desktop widths. The sample course
+rendered successfully after applying pending local development migrations.
 
 ## Phase 3 course API
 
@@ -141,6 +157,7 @@ The course foundation exposes:
 - `GET /api/courses/topics/{id}/`
 - `GET /api/courses/lessons/{id}/`
 - `GET /api/courses/resources/{id}/`
+- `GET /api/courses/resources/`
 
 Catalogue search and filters use `search`, `difficulty`,
 `publication_status`, `ordering`, and `page` query parameters.
@@ -189,6 +206,13 @@ The command does not create courses. If a Python course is not available, the
 Python pathway remains unlinked rather than reusing unrelated web-development
 content.
 
+Load the course, pathway, and programme sample data together (idempotently):
+
+```bash
+cd backend
+.venv/bin/python manage.py load_demo_data
+```
+
 ## Phase 5 learning activities and progress
 
 Learning activities are canonical records, separate from course, lesson, and
@@ -230,11 +254,12 @@ The browser uses Django session authentication, cookies, and CSRF tokens.
 Create a local account with
 `cd backend && .venv/bin/python manage.py createsuperuser`, then sign in at
 `/login`. Staff accounts can manage activities through Django admin and the
-staff-only API. This phase creates no sample activity content or sample user
-credentials. Submission uploads allow configured document, source, archive,
-and image extensions up to 10 MB per file.
+staff-only API. No sample activity content or learner credentials are included. Learner
+submission uploads are private, validated, and limited to 10 MB per file.
+Public resource uploads are allowlisted and limited to 50 MB; course/pathway
+images are limited to 10 MB.
 
-Run Phase 5 validation with:
+Run the complete project validation with:
 
 ```bash
 cd backend
@@ -251,10 +276,10 @@ npm run build
 
 ## Current status
 
-**Phase 5 — Learning activities and learner progress: implemented; awaiting
-approval before Phase 6.**
+**Phase 6 — Integration, security, and deployment preparation: implementation
+and local validation complete; awaiting approval before any further phase.**
 
-Completed screens include the quiz and results interface, assignment/project
-submission and feedback, weighted assessment results, lesson completion,
-course/pathway/programme progress, and progress analytics dashboard. Existing
-course, pathway, programme, and Stitch design exports remain intact.
+No production deployment has been performed. Review
+[DEPLOYMENT.md](./DEPLOYMENT.md) and its checklist; host-specific TLS, database,
+backup, permissions, and monitoring must still be verified before production
+use. The original `design/` exports remain unchanged.

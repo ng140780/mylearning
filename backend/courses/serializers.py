@@ -1,5 +1,7 @@
 from rest_framework import serializers
 
+from activities.serializers import visible_activity_placements
+
 from .models import Course, CourseSection, CourseTopic, LearningResource, Lesson
 
 
@@ -30,6 +32,7 @@ class LearningResourceSerializer(serializers.ModelSerializer):
 
 class LessonSerializer(serializers.ModelSerializer):
     resources = serializers.SerializerMethodField()
+    activities = serializers.SerializerMethodField()
     topic_title = serializers.CharField(source="topic.title", read_only=True)
     section_title = serializers.CharField(
         source="topic.section.title", read_only=True
@@ -59,17 +62,18 @@ class LessonSerializer(serializers.ModelSerializer):
             "previous_lesson_id",
             "next_lesson_id",
             "resources",
+            "activities",
         ]
 
     def get_resources(self, obj):
-        resource_ids = []
-        resources = LearningResource.objects.filter(
-            content_type__model=obj._meta.model_name,
-            object_id=obj.id,
-        )
         return LearningResourceSerializer(
-            resources, many=True, context=self.context
+            obj.learning_resources.all(),
+            many=True,
+            context=self.context,
         ).data
+
+    def get_activities(self, obj):
+        return visible_activity_placements(obj, self.context)
 
     def get_course(self, obj):
         return obj.topic.section.course
@@ -82,12 +86,26 @@ class LessonSerializer(serializers.ModelSerializer):
 
     def get_ordered_course_lessons(self, obj):
         course = self.get_course(obj)
-        return [
-            lesson
-            for section in course.sections.all().prefetch_related("topics__lessons")
-            for topic in section.topics.all()
-            for lesson in topic.lessons.all()
-        ]
+        cache = self.context.setdefault("_course_ordered_lessons", {})
+        cache_key = (course.pk, bool(self.context.get("request") and self.context["request"].user.is_staff))
+        if cache_key not in cache:
+            lessons = Lesson.objects.filter(topic__section__course=course)
+            request = self.context.get("request")
+            if request is None or not request.user.is_staff:
+                lessons = lessons.filter(
+                    publication_status=Lesson.PublicationStatus.PUBLISHED
+                )
+            cache[cache_key] = list(
+                lessons.order_by(
+                    "topic__section__display_order",
+                    "topic__section_id",
+                    "topic__display_order",
+                    "topic_id",
+                    "display_order",
+                    "id",
+                )
+            )
+        return cache[cache_key]
 
     def get_previous_lesson_id(self, obj):
         lessons = self.get_ordered_course_lessons(obj)
@@ -103,11 +121,26 @@ class LessonSerializer(serializers.ModelSerializer):
 
 
 class CourseTopicSerializer(serializers.ModelSerializer):
-    lessons = LessonSerializer(many=True, read_only=True)
+    lessons = serializers.SerializerMethodField()
 
     class Meta:
         model = CourseTopic
         fields = ["id", "title", "description", "display_order", "lessons"]
+
+    def get_lessons(self, obj):
+        lessons = list(obj.lessons.all())
+        request = self.context.get("request")
+        if request is None or not request.user.is_staff:
+            lessons = [
+                lesson
+                for lesson in lessons
+                if lesson.publication_status == Lesson.PublicationStatus.PUBLISHED
+            ]
+        return LessonSerializer(
+            lessons,
+            many=True,
+            context=self.context,
+        ).data
 
 
 class CourseSectionSerializer(serializers.ModelSerializer):
@@ -140,6 +173,7 @@ class CourseDetailSerializer(serializers.ModelSerializer):
     sections = CourseSectionSerializer(many=True, read_only=True)
     thumbnail_url = serializers.SerializerMethodField()
     resources = serializers.SerializerMethodField()
+    activities = serializers.SerializerMethodField()
 
     class Meta:
         model = Course
@@ -159,6 +193,7 @@ class CourseDetailSerializer(serializers.ModelSerializer):
             "updated_at",
             "sections",
             "resources",
+            "activities",
         ]
 
     def get_thumbnail_url(self, obj):
@@ -168,10 +203,11 @@ class CourseDetailSerializer(serializers.ModelSerializer):
         return request.build_absolute_uri(obj.thumbnail.url) if request else obj.thumbnail.url
 
     def get_resources(self, obj):
-        resources = LearningResource.objects.filter(
-            content_type__model=obj._meta.model_name,
-            object_id=obj.id,
-        )
         return LearningResourceSerializer(
-            resources, many=True, context=self.context
+            obj.learning_resources.all(),
+            many=True,
+            context=self.context,
         ).data
+
+    def get_activities(self, obj):
+        return visible_activity_placements(obj, self.context)

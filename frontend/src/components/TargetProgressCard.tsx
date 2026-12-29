@@ -2,8 +2,10 @@ import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Card } from "./Card";
 import { ProgressBar } from "./ProgressBar";
+import { ApiError } from "../services/apiClient";
 import { getProgressSummary } from "../services/activityService";
 import type { ProgressItem, ProgressSummary } from "../types/activities";
+import { useCurrentSession } from "../hooks/useCurrentSession";
 
 type ProgressTargetType = "course" | "learningpathway" | "academicprogramme";
 
@@ -19,8 +21,16 @@ export function TargetProgressCard({
   const [progress, setProgress] = useState<ProgressItem | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
+  const [needsSignInAfterRequest, setNeedsSignInAfterRequest] = useState(false);
+  const {
+    session,
+    isLoading: sessionLoading,
+    error: sessionError,
+  } = useCurrentSession();
 
   useEffect(() => {
+    if (sessionLoading || !session?.authenticated) return;
+
     let active = true;
     getProgressSummary()
       .then((summary: ProgressSummary) => {
@@ -31,16 +41,29 @@ export function TargetProgressCard({
       })
       .catch((cause: unknown) => {
         if (active) {
-          setError(
-            cause instanceof Error ? cause.message : "Unable to load progress.",
-          );
+          if (cause instanceof ApiError && cause.status === 403) {
+            setNeedsSignInAfterRequest(true);
+          } else {
+            setError(
+              cause instanceof Error
+                ? cause.message
+                : "Unable to load progress.",
+            );
+          }
         }
       })
       .finally(() => active && setLoading(false));
     return () => {
       active = false;
     };
-  }, [targetId, targetType]);
+  }, [session, sessionError, sessionLoading, targetId, targetType]);
+
+  const isLoading =
+    sessionLoading || (Boolean(session?.authenticated) && loading);
+  const needsSignIn =
+    needsSignInAfterRequest ||
+    (!sessionLoading && !session?.authenticated && !sessionError);
+  const displayedError = sessionError || error;
 
   return (
     <Card className="p-5">
@@ -58,19 +81,22 @@ export function TargetProgressCard({
           label={`${title} progress`}
         />
       </div>
-      {loading && (
+      {isLoading && (
         <p className="mt-2 text-body-sm text-on-surface-variant">
           Loading your progress…
         </p>
       )}
-      {!loading && !progress && !error && (
+      {!isLoading &&
+        session?.authenticated &&
+        !progress &&
+        !displayedError && (
         <p className="mt-2 text-body-sm text-on-surface-variant">
           No progress recorded yet.
         </p>
       )}
-      {error && (
+      {(displayedError || needsSignIn) && (
         <p className="mt-2 text-body-sm text-error" role="alert">
-          {error.includes("403") ? (
+          {needsSignIn ? (
             <>
               Sign in to view your private progress.{" "}
               <Link to="/login" className="font-semibold underline">
@@ -78,7 +104,7 @@ export function TargetProgressCard({
               </Link>
             </>
           ) : (
-            error
+            displayedError
           )}
         </p>
       )}

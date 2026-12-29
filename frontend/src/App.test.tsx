@@ -1,13 +1,28 @@
-import { fireEvent, render, screen } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { describe, expect, it, vi } from "vitest";
 import App from "./App";
 
+let mockCurrentSession:
+  | { authenticated: false; is_staff: false }
+  | {
+      authenticated: true;
+      id: number;
+      username: string;
+      first_name: string;
+      last_name: string;
+      email: string;
+      is_staff: boolean;
+    } = { authenticated: false, is_staff: false };
+
 vi.stubGlobal(
   "fetch",
   vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
     const url = String(input);
+    if (url.includes("/api/auth/me/")) {
+      return { ok: true, json: async () => mockCurrentSession };
+    }
     if (url.includes("/api/activities/quizzes/css-layout/start_attempt/")) {
       return {
         ok: true,
@@ -82,6 +97,15 @@ vi.stubGlobal(
       };
     }
     if (url.includes("/api/progress/summary/")) {
+      if (!mockCurrentSession.authenticated) {
+        return {
+          ok: false,
+          status: 403,
+          json: async () => ({
+            detail: "Authentication credentials were not provided.",
+          }),
+        };
+      }
       return {
         ok: true,
         json: async () => ({
@@ -241,6 +265,7 @@ vi.stubGlobal(
           previous_lesson_id: 1,
           next_lesson_id: null,
           resources: [],
+          activities: [],
         }),
       };
     }
@@ -265,6 +290,7 @@ vi.stubGlobal(
           previous_lesson_id: null,
           next_lesson_id: null,
           resources: [],
+          activities: [],
         }),
       };
     }
@@ -287,6 +313,24 @@ vi.stubGlobal(
           updated_at: "2026-01-01T00:00:00Z",
           sections: [],
           resources: [],
+          activities: [
+            {
+              id: 8,
+              activity: {
+                id: 3,
+                title: "Introduction quiz",
+                slug: "introduction-quiz",
+                activity_type: "quiz",
+                description: "Check your understanding.",
+                due_at: null,
+                maximum_marks: "10.00",
+                assessment_id: null,
+              },
+              display_order: 0,
+              required: true,
+              weight_percent: "0.00",
+            },
+          ],
         }),
       };
     }
@@ -369,7 +413,14 @@ vi.stubGlobal(
   }),
 );
 
-function renderRoute(route: string) {
+function renderRoute(
+  route: string,
+  session: typeof mockCurrentSession = {
+    authenticated: false,
+    is_staff: false,
+  },
+) {
+  mockCurrentSession = session;
   return render(
     <MemoryRouter initialEntries={[route]}>
       <App />
@@ -395,46 +446,35 @@ describe("MyLearning application routes and shell", () => {
     ["/quizzes/css-layout", "CSS Quiz"],
     ["/assignments/personal-portfolio", "Portfolio project"],
     ["/assessments/4", "Frontend Foundations Assessment"],
-    ["/resources", "Resource library"],
+    ["/resources", "Learning resources"],
     ["/analytics", "Progress & analytics"],
-    ["/settings", "General settings"],
+    ["/settings", "Account settings"],
   ])("renders the %s route", async (route, heading) => {
-    renderRoute(route);
+    renderRoute(
+      route,
+      route.endsWith("/editor")
+        ? {
+            authenticated: true,
+            id: 1,
+            username: "staff",
+            first_name: "Staff",
+            last_name: "Member",
+            email: "staff@example.test",
+            is_staff: true,
+          }
+        : { authenticated: false, is_staff: false },
+    );
     expect(
       await screen.findByRole("heading", { name: heading, level: 1 }),
     ).toBeInTheDocument();
   });
 
-  it("renders and closes notification modal", async () => {
-    const user = userEvent.setup();
+  it("opens progress analytics from the top-bar updates control", async () => {
     renderRoute("/dashboard");
 
-    await user.click(
-      screen.getByRole("button", { name: "3 unread notifications" }),
-    );
     expect(
-      screen.getByRole("dialog", { name: "Notifications" }),
-    ).toBeInTheDocument();
-
-    await user.click(
-      screen.getByRole("button", { name: "Close Notifications" }),
-    );
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-  });
-
-  it("dismisses the notification modal with Escape", async () => {
-    const user = userEvent.setup();
-    renderRoute("/dashboard");
-
-    await user.click(
-      screen.getByRole("button", { name: "3 unread notifications" }),
-    );
-    expect(
-      screen.getByRole("dialog", { name: "Notifications" }),
-    ).toBeInTheDocument();
-
-    fireEvent.keyDown(document, { key: "Escape" });
-    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      screen.getByRole("link", { name: "View learning activity and progress" }),
+    ).toHaveAttribute("href", "/analytics");
   });
 
   it("expands and collapses sidebar", async () => {
@@ -447,28 +487,29 @@ describe("MyLearning application routes and shell", () => {
     ).toBeInTheDocument();
   });
 
-  it("switches tabs and toggles accordions", async () => {
-    const user = userEvent.setup();
+  it("asks the learner to sign in before showing private learning progress", async () => {
+    vi.mocked(fetch).mockClear();
     renderRoute("/learning");
 
-    await user.click(screen.getByRole("tab", { name: "Details" }));
     expect(
-      screen.getByText("Detail content is ready for later domain data."),
+      await screen.findByText(
+        "Sign in to view your private learning progress.",
+      ),
     ).toBeInTheDocument();
-
-    const additionalSection = screen.getByRole("button", {
-      name: "Additional section",
-    });
-    expect(additionalSection).toHaveAttribute("aria-expanded", "false");
-    await user.click(additionalSection);
-    expect(additionalSection).toHaveAttribute("aria-expanded", "true");
+    expect(
+      vi
+        .mocked(fetch)
+        .mock.calls.some(([url]) => String(url).includes("/api/progress/summary/")),
+    ).toBe(false);
   });
 
   it("filters the course catalogue with search and difficulty controls", async () => {
     const user = userEvent.setup();
     renderRoute("/courses");
 
-    const search = screen.getByRole("searchbox", { name: "Search courses" });
+    const search = screen.getByPlaceholderText(
+      "Filter by title, topic, or instructor...",
+    );
     await user.type(search, "web");
     expect(search).toHaveValue("web");
 
@@ -479,6 +520,25 @@ describe("MyLearning application routes and shell", () => {
     expect(
       screen.getByRole("combobox", { name: "Filter by difficulty" }),
     ).toHaveValue("beginner");
+  });
+
+  it("links published course activities to the correct activity screen", async () => {
+    renderRoute("/courses/introduction-to-web-development");
+
+    expect(
+      await screen.findByRole("link", { name: /Introduction quiz/ }),
+    ).toHaveAttribute("href", "/quizzes/introduction-quiz");
+  });
+
+  it("does not show pathway management forms to a learner", async () => {
+    renderRoute("/pathways");
+
+    expect(
+      await screen.findByText(/Sign in with a staff account/),
+    ).toBeInTheDocument();
+    expect(
+      screen.queryByRole("heading", { name: "Create a pathway" }),
+    ).not.toBeInTheDocument();
   });
 
   it("renders placeholder video state for a lesson without media", async () => {

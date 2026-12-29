@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
+import { StaffOnly } from "../components/StaffOnly";
 import { Input, Select, Textarea } from "../components/FormControls";
 import { EmptyState, LoadingState } from "../components/States";
 import { getCourses } from "../services/courseService";
@@ -382,99 +383,104 @@ export function ProgrammeEditorPage() {
     );
 
   return (
-    <div className="flex flex-col gap-6">
-      <Link
-        to={`/programmes/${programme.slug}`}
-        className="text-label-md text-primary"
-      >
-        ← {programme.title}
-      </Link>
-      <header>
-        <p className="text-label-md uppercase tracking-wide text-primary">
-          Programme structure
-        </p>
-        <h1 className="font-headline text-headline-lg font-bold">
-          Structure editor
-        </h1>
-        <p className="text-body-md text-on-surface-variant">
-          Create configurable levels, nest or reorder nodes, and attach existing
-          courses.
-        </p>
-      </header>
-      {error && (
-        <Card
-          role="alert"
-          className="border-error bg-error-container p-4 text-on-error-container"
+    <StaffOnly>
+      <div className="flex flex-col gap-6">
+        <Link
+          to={`/programmes/${programme.slug}`}
+          className="text-label-md text-primary"
         >
-          {error}
-        </Card>
-      )}
-      <Card className="p-5">
-        <h2 className="font-headline text-headline-sm">Add structure node</h2>
-        <form className="mt-3 grid gap-3 md:grid-cols-2" onSubmit={createNode}>
-          <Input
-            required
-            aria-label="Node title"
-            placeholder="For example: Year 1"
-            value={newTitle}
-            onChange={(event) => setNewTitle(event.target.value)}
-          />
-          <Input
-            required
-            aria-label="Node type"
-            placeholder="Configurable type, for example: Year"
-            value={newType}
-            onChange={(event) => setNewType(event.target.value)}
-          />
-          <Select
-            aria-label="Parent node"
-            value={newParent}
-            onChange={(event) => setNewParent(event.target.value)}
-            className="md:col-span-2"
+          ← {programme.title}
+        </Link>
+        <header>
+          <p className="text-label-md uppercase tracking-wide text-primary">
+            Programme structure
+          </p>
+          <h1 className="font-headline text-headline-lg font-bold">
+            Structure editor
+          </h1>
+          <p className="text-body-md text-on-surface-variant">
+            Create configurable levels, nest or reorder nodes, and attach
+            existing courses.
+          </p>
+        </header>
+        {error && (
+          <Card
+            role="alert"
+            className="border-error bg-error-container p-4 text-on-error-container"
           >
-            <option value="">Top-level node</option>
-            {nodeOptions.map((option) => (
-              <option key={option.id} value={option.id}>
-                {option.label}
-              </option>
-            ))}
-          </Select>
-          <Textarea
-            aria-label="Node description"
-            placeholder="Optional description"
-            value={newDescription}
-            onChange={(event) => setNewDescription(event.target.value)}
-            className="md:col-span-2"
-          />
-          <Button type="submit">Add node</Button>
-        </form>
-      </Card>
-      <Card className="p-5">
-        <h2 className="mb-4 font-headline text-headline-md">
-          {programme.title}
-        </h2>
-        {programme.structure?.length ? (
-          <ul className="flex flex-col gap-3">
-            {programme.structure.map((node) => (
-              <NodeEditor
-                key={node.id}
-                node={node}
-                siblings={programme.structure ?? []}
-                courses={courses}
-                nodeOptions={nodeOptions}
-                programmeSlug={programme.slug}
-                onRefresh={refresh}
-                onError={setError}
-              />
-            ))}
-          </ul>
-        ) : (
-          <EmptyState
-            title="Structure not started"
-            description="Add a configurable structure node above."
-          />
+            {error}
+          </Card>
         )}
-      </Card>
-    </div>
+        <Card className="p-5">
+          <h2 className="font-headline text-headline-sm">Add structure node</h2>
+          <form
+            className="mt-3 grid gap-3 md:grid-cols-2"
+            onSubmit={createNode}
+          >
+            <Input
+              required
+              aria-label="Node title"
+              placeholder="For example: Year 1"
+              value={newTitle}
+              onChange={(event) => setNewTitle(event.target.value)}
+            />
+            <Input
+              required
+              aria-label="Node type"
+              placeholder="Configurable type, for example: Year"
+              value={newType}
+              onChange={(event) => setNewType(event.target.value)}
+            />
+            <Select
+              aria-label="Parent node"
+              value={newParent}
+              onChange={(event) => setNewParent(event.target.value)}
+              className="md:col-span-2"
+            >
+              <option value="">Top-level node</option>
+              {nodeOptions.map((option) => (
+                <option key={option.id} value={option.id}>
+                  {option.label}
+                </option>
+              ))}
+            </Select>
+            <Textarea
+              aria-label="Node description"
+              placeholder="Optional description"
+              value={newDescription}
+              onChange={(event) => setNewDescription(event.target.value)}
+              className="md:col-span-2"
+            />
+            <Button type="submit">Add node</Button>
+          </form>
+        </Card>
+        <Card className="p-5">
+          <h2 className="mb-4 font-headline text-headline-md">
+            {programme.title}
+          </h2>
+          {programme.structure?.length ? (
+            <ul className="flex flex-col gap-3">
+              {programme.structure.map((node) => (
+                <NodeEditor
+                  key={node.id}
+                  node={node}
+                  siblings={programme.structure ?? []}
+                  courses={courses}
+                  nodeOptions={nodeOptions}
+                  programmeSlug={programme.slug}
+                  onRefresh={refresh}
+                  onError={setError}
+                />
+              ))}
+            </ul>
+          ) : (
+            <EmptyState
+              title="Structure not started"
+              description="Add a configurable structure node above."
+            />
+          )}
+        </Card>
+      </div>
+    </StaffOnly>
   );
 }

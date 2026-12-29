@@ -3,6 +3,8 @@ from django.contrib.contenttypes.fields import GenericRelation
 from django.db import models
 from django.utils.text import slugify
 
+from config.validators import validate_public_image_size
+
 from courses.models import Course
 
 
@@ -23,7 +25,11 @@ class LearningPathway(models.Model):
     slug = models.SlugField(max_length=180, unique=True)
     description = models.TextField()
     short_description = models.CharField(max_length=320, blank=True)
-    thumbnail = models.ImageField(upload_to="pathway-thumbnails/", blank=True)
+    thumbnail = models.ImageField(
+        upload_to="pathway-thumbnails/",
+        blank=True,
+        validators=[validate_public_image_size],
+    )
     learning_objectives = models.JSONField(default=list, blank=True)
     difficulty = models.CharField(
         max_length=20, choices=Difficulty.choices, default=Difficulty.BEGINNER
