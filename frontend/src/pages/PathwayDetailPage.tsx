@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
+import { TargetProgressCard } from "../components/TargetProgressCard";
 import { Input, Select, Textarea } from "../components/FormControls";
 import { EmptyState, LoadingState } from "../components/States";
 import { getCourses } from "../services/courseService";
@@ -282,6 +283,11 @@ export function PathwayDetailPage() {
           </p>
         )}
       </Card>
+      <TargetProgressCard
+        targetType="learningpathway"
+        targetId={pathway.id}
+        title={pathway.title}
+      />
       <Card className="p-5">
         <h2 className="font-headline text-headline-md">Pathway stages</h2>
         {(pathway.stages ?? []).length === 0 ? (

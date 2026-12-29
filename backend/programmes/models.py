@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError
+from django.contrib.contenttypes.fields import GenericRelation
 from django.db import models
 from django.db.models import Q
 from django.utils.text import slugify
@@ -29,6 +30,10 @@ class AcademicProgramme(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    learning_progress = GenericRelation(
+        "activities.ProgressRecord",
+        related_query_name="programme_progress",
+    )
 
     class Meta:
         ordering = ["title"]
@@ -73,6 +78,10 @@ class ProgrammeNode(models.Model):
     node_type = models.CharField(max_length=100)
     description = models.TextField(blank=True)
     display_order = models.PositiveIntegerField(default=0)
+    learning_progress = GenericRelation(
+        "activities.ProgressRecord",
+        related_query_name="programme_node_progress",
+    )
 
     class Meta:
         ordering = ["display_order", "id"]

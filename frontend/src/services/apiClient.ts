@@ -20,6 +20,7 @@ export async function getJson<TResponse>(
   const url = `${apiBaseUrl}${path}${queryString ? `?${queryString}` : ""}`;
 
   const response = await fetch(url, {
+    credentials: "include",
     headers: { Accept: "application/json" },
   });
 
@@ -41,8 +42,10 @@ export async function requestJson<TResponse>(
 ): Promise<TResponse> {
   const response = await fetch(`${apiBaseUrl}${path}`, {
     method,
+    credentials: "include",
     headers: {
       Accept: "application/json",
+      ...(csrfCookie() ? { "X-CSRFToken": csrfCookie() as string } : {}),
       ...(body === undefined ? {} : { "Content-Type": "application/json" }),
     },
     ...(body === undefined ? {} : { body: JSON.stringify(body) }),
@@ -57,4 +60,36 @@ export async function requestJson<TResponse>(
   }
   if (response.status === 204) return undefined as TResponse;
   return (await response.json()) as TResponse;
+}
+
+export async function requestFormData<TResponse>(
+  path: string,
+  formData: FormData,
+): Promise<TResponse> {
+  const token = csrfCookie();
+  const response = await fetch(`${apiBaseUrl}${path}`, {
+    method: "POST",
+    credentials: "include",
+    headers: {
+      Accept: "application/json",
+      ...(token ? { "X-CSRFToken": token } : {}),
+    },
+    body: formData,
+  });
+  if (!response.ok) {
+    const detail = await response.json().catch(() => null);
+    throw new Error(
+      typeof detail?.detail === "string"
+        ? detail.detail
+        : `API request failed with status ${response.status}`,
+    );
+  }
+  return (await response.json()) as TResponse;
+}
+
+function csrfCookie() {
+  return document.cookie
+    .split("; ")
+    .find((cookie) => cookie.startsWith("csrftoken="))
+    ?.slice("csrftoken=".length);
 }

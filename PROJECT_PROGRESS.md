@@ -2,14 +2,14 @@
 
 ## Current phase
 
-**Phase 4: Learning pathways and academic programmes**
+**Phase 5: Learning activities and learner progress**
 
-Status: **Implementation complete — awaiting approval before Phase 5**
+Status: **Implementation and verification complete — awaiting approval before Phase 6**
 
 Phase 2 Git checkpoint: `333ba7a feat: implement Phase 2 design shell and navigation`
 Phase 3 Git checkpoint: `b18e210 feat: implement Phase 3 course management and learning experience`
 
-Phase 4 implementation and verification are complete. The requested Git
+Phase 5 implementation and verification are complete. The requested Git
 checkpoint is included with this phase. The original `design/` exports remain
 unchanged.
 
@@ -106,27 +106,61 @@ unchanged.
   differently structured Bachelor and Diploma programmes.
 - Added focused pathway/programme API, hierarchy, course reuse, ordering,
   cycle-prevention, and sample-command tests.
+- Added canonical `LearningActivity` content with explicit course, lesson, or
+  programme-node placements; activities can be reused without duplicating
+  course content.
+- Added quiz settings/questions, randomized question and option order per
+  attempt, answer validation, automatic grading, protected answer keys, attempt
+  history, and pass-mark results.
+- Added assignment/project submissions with draft/submitted states, attempt
+  history, file extension and 10 MB validation, deadlines, staff feedback, and
+  manual grades.
+- Added weighted assessment components and learner-specific result records.
+- Added user-owned generic progress records for lessons, activities, courses,
+  pathways, programme nodes, and programmes; aggregate rollups remain separate
+  from reusable educational content.
+- Added session login, logout, CSRF, and current-user APIs for per-learner data.
+- Connected quiz, assignment/project, lesson-completion, and progress screens
+  to the real REST APIs, including page-level progress cards.
+- Added Phase 5 migrations, staff administration, API permissions, input
+  validation, and tests for grading, ownership, file limits, activity
+  availability, assessment weights, time tracking, and hierarchy rollups.
+- Preserved all original Stitch exports.
+- Verified the complete Django suite (31 tests), frontend suite (27 tests),
+  frontend production build, Django migration drift check, and Django system
+  check. Frontend lint exits successfully; existing React effect-state
+  warnings remain in the course catalogue, course overview, and lesson player.
 
 ## Pending tasks
 
-- Review and approve Phase 4 before any Phase 5 implementation.
-- Phase 5: implement quizzes, assignments, projects, assessments, and learner
-  progress tracking only after approval.
-- Authentication and multi-user permissions remain future architecture work.
+- Review and approve Phase 5 before any Phase 6 work.
+- Phase 6 deployment and production configuration remain outside this
+  checkpoint.
+- Create activities and learner accounts through staff tools; Phase 5 does not
+  create demonstration activity content or credentials.
 
 ## Known issues
 
 - Exported HTML links point to CamelCase HTML files that do not exist in the snake_case export folders.
-- Tailwind is loaded through a CDN rather than a local build.
+- The exported HTML references CDN Tailwind; the implemented application uses
+  the locally installed Tailwind build.
 - The HTML exports contain no application framework components or production routing.
 - Interactive controls are DOM-only demonstrations.
-- Search, lesson completion, quiz answers, notes, and hierarchy edits do not persist.
-- The stitch export has no authentication or API integration.
+- Several routes not included in Phase 5 (including general settings and
+  resources) still use presentation-only placeholder content.
+- Session authentication uses Django's default user model; account
+  registration and password recovery are not included.
+- Activity authoring is staff-only and currently uses Django admin and the
+  documented API rather than a dedicated React authoring workflow.
+- Quiz short answers use normalized exact matching; partial-credit or
+  semantic grading is not implemented.
+- Aggregate progress uses equal weighting for hierarchy children, while
+  assessment components use their configured percentage weights.
+- Uploaded submission media is served from Django's development media route;
+  production file storage is deferred.
 - The component sticker sheet described in the design system is missing.
 - The sample database contains a web-development course but no Python course;
   therefore the Python learning pathway intentionally has no course links.
-- Quiz, assignment, project, assessment, and full progress tracking remain
-  outside Phase 4.
 - The sample Box Model lesson has no real video URL and displays a clearly
   marked placeholder state.
 - Mobile browser visual verification should be repeated after real asset and
@@ -134,10 +168,10 @@ unchanged.
 
 ## Next steps
 
-1. Review the Phase 4 implementation and verification results.
-2. Approve Phase 5 before any further application functionality is started.
-3. Keep course content canonical and reusable in all later domains.
+1. Review the Phase 5 implementation and verification results.
+2. Approve Phase 6 explicitly before deployment or production work begins.
+3. Keep progress learner-owned and content canonical in all future work.
 
 ## Approval checkpoint
 
-**Phase 4 is complete. Do not start Phase 5 until the user approves.**
+**Phase 5 is complete. Do not start Phase 6 until the user approves.**

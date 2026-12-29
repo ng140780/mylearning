@@ -1,9 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import { Accordion } from "../components/Accordion";
+import { Button } from "../components/Button";
 import { Card } from "../components/Card";
 import { EmptyState, LoadingState } from "../components/States";
 import { getCourse, getLesson } from "../services/courseService";
+import { setLessonProgress } from "../services/activityService";
 import type { CourseDetail, Lesson } from "../types/course";
 
 export function LessonPlayerPage() {
@@ -13,6 +15,10 @@ export function LessonPlayerPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [mode, setMode] = useState<"video" | "reading">("reading");
+  const [completionError, setCompletionError] = useState("");
+  const [completionMessage, setCompletionMessage] = useState("");
+  const [savingCompletion, setSavingCompletion] = useState(false);
+  const lessonOpenedAt = useRef<number | null>(null);
 
   useEffect(() => {
     if (!lessonId) return;
@@ -22,6 +28,7 @@ export function LessonPlayerPage() {
     getLesson(lessonId)
       .then(async (lessonData) => {
         if (!active) return;
+        lessonOpenedAt.current = Date.now();
         setLesson(lessonData);
         setMode(
           lessonData.lesson_type === "video" ||
@@ -46,6 +53,31 @@ export function LessonPlayerPage() {
       active = false;
     };
   }, [lessonId]);
+
+  async function completeLesson() {
+    if (!lesson) return;
+    setSavingCompletion(true);
+    setCompletionError("");
+    setCompletionMessage("");
+    try {
+      await setLessonProgress(
+        lesson.id,
+        "complete",
+        Math.floor(
+          (Date.now() - (lessonOpenedAt.current ?? Date.now())) / 1000,
+        ),
+      );
+      setCompletionMessage("Lesson completed. Your progress has been saved.");
+    } catch (cause) {
+      setCompletionError(
+        cause instanceof Error
+          ? cause.message
+          : "Unable to save lesson progress.",
+      );
+    } finally {
+      setSavingCompletion(false);
+    }
+  }
 
   if (loading) return <LoadingState label="Loading lesson" />;
   if (error)
@@ -159,6 +191,43 @@ export function LessonPlayerPage() {
             </div>
           </Card>
         )}
+
+        <Card className="flex flex-wrap items-center justify-between gap-3 p-4">
+          <div>
+            <h2 className="font-headline text-headline-sm">Lesson progress</h2>
+            <p className="text-body-sm text-on-surface-variant">
+              Mark this lesson complete to update your course progress.
+            </p>
+            {completionError && (
+              <p className="mt-1 text-body-sm text-error" role="alert">
+                {completionError}
+                {completionError.includes("403") && (
+                  <>
+                    {" "}
+                    <Link to="/login" className="font-semibold underline">
+                      Sign in
+                    </Link>
+                  </>
+                )}
+              </p>
+            )}
+            {completionMessage && (
+              <p className="mt-1 text-body-sm text-tertiary" role="status">
+                {completionMessage}
+              </p>
+            )}
+          </div>
+          <Button
+            disabled={savingCompletion || Boolean(completionMessage)}
+            onClick={() => void completeLesson()}
+          >
+            {savingCompletion
+              ? "Saving…"
+              : completionMessage
+                ? "Completed"
+                : "Mark as complete"}
+          </Button>
+        </Card>
 
         <div className="flex items-center justify-between gap-3">
           {lesson.previous_lesson_id ? (

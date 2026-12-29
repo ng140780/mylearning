@@ -190,8 +190,8 @@ Future implementation should include:
 
 ## Approval boundary
 
-Phase 0 planning was approved before implementation began. Phase 4 is the
-current completed phase; do not begin Phase 5 until the user approves it.
+Phase 0 planning was approved before implementation began. Phase 5 is the
+current completed phase; do not begin Phase 6 until the user approves it.
 
 ## Phase 1 startup
 
@@ -307,3 +307,49 @@ npm run build
 The current demonstration data has no Python course. Do not associate the web
 development course with the Python pathway just to make the pathway appear
 populated.
+
+## Phase 5 activities and progress
+
+Keep activity definitions reusable and learner records user-owned:
+
+- Add or edit activity content through the staff-only API or Django admin.
+- Place an activity on one course, lesson, or programme node through an
+  `ActivityPlacement`; do not copy it to each use.
+- Keep answer keys out of learner-facing serializer fields and expose
+  explanations only after an attempt is submitted.
+- Persist randomized quiz order on the attempt so the client and result
+  review use a stable question/option order.
+- Store assignment/project work as learner-owned submission attempts. Validate
+  each uploaded file in Django before it is saved.
+- Store learner completion in `ProgressRecord`, never on `Course`, `Lesson`,
+  `LearningPathway`, or `AcademicProgramme`.
+- Treat hierarchy rollups as derived data; Django computes them from canonical
+  children. Assessment weights remain explicit and are not replaced with the
+  equal-weight hierarchy rule.
+
+The browser uses Django session authentication. Login first fetches the CSRF
+cookie, then sends credentials and subsequent mutations with cookies and the
+CSRF header. Progress and submission APIs must always filter by the signed-in
+learner. Staff permissions are required for authoring and marking.
+
+Run the complete Phase 5 verification set:
+
+```bash
+cd backend
+.venv/bin/python manage.py test
+.venv/bin/python manage.py makemigrations --check --dry-run
+.venv/bin/python manage.py check
+
+cd ../frontend
+npm test
+npm run lint
+npm run format:check
+npm run build
+```
+
+The frontend tests cover page routing, lesson completion, quiz attempt/results,
+assignment submission, progress rendering, and shell interactions. Backend
+tests cover answer validation/grading, ownership, deadlines and availability,
+submission files, manual grades, assessment weights, progress rollups, and
+session login. Review the development media route before production; durable
+file storage is intentionally deferred.

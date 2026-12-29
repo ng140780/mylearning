@@ -4,7 +4,7 @@ import { Accordion } from "../components/Accordion";
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
-import { ProgressBar } from "../components/ProgressBar";
+import { TargetProgressCard } from "../components/TargetProgressCard";
 import { EmptyState, LoadingState } from "../components/States";
 import { getCourse } from "../services/courseService";
 import type { CourseDetail } from "../types/course";
@@ -108,15 +108,16 @@ export function CourseOverviewPage() {
           </Card>
 
           <Card className="p-5">
-            <div className="mb-4 flex items-center justify-between">
+            <div className="mb-4">
               <h2 className="font-headline text-headline-md">
                 Course curriculum
               </h2>
-              <span className="text-label-md text-primary">
-                Progress placeholder
-              </span>
             </div>
-            <ProgressBar value={0} label={`${course.title} progress`} />
+            <TargetProgressCard
+              targetType="course"
+              targetId={course.id}
+              title={course.title}
+            />
             <div className="mt-4">
               <Accordion
                 items={course.sections.map((section) => ({

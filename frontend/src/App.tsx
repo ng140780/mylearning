@@ -10,14 +10,23 @@ import { PathwayDetailPage } from "./pages/PathwayDetailPage";
 import { ProgrammesPage } from "./pages/ProgrammesPage";
 import { ProgrammeDetailPage } from "./pages/ProgrammeDetailPage";
 import { ProgrammeEditorPage } from "./pages/ProgrammeEditorPage";
+import { QuizPage } from "./pages/QuizPage";
+import { AssignmentPage } from "./pages/AssignmentPage";
+import { ProgressDashboardPage } from "./pages/ProgressDashboardPage";
+import { LoginPage } from "./pages/LoginPage";
+import { AssessmentResultsPage } from "./pages/AssessmentResultsPage";
 
 /** Keep routed domain pages inside the same responsive Stitch application shell. */
 function App() {
   return (
     <Routes>
+      <Route path="/login" element={<LoginPage />} />
       <Route element={<AppLayout />}>
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
-        <Route path="/dashboard" element={<ScreenPlaceholderPage />} />
+        <Route
+          path="/dashboard"
+          element={<ProgressDashboardPage title="Dashboard" />}
+        />
         <Route path="/courses" element={<CourseCataloguePage />} />
         <Route path="/courses/:courseId" element={<CourseOverviewPage />} />
         <Route path="/learning" element={<ScreenPlaceholderPage />} />
@@ -33,13 +42,17 @@ function App() {
           path="/programmes/:programmeId/editor"
           element={<ProgrammeEditorPage />}
         />
-        <Route path="/quizzes/:quizId" element={<ScreenPlaceholderPage />} />
+        <Route path="/quizzes/:quizId" element={<QuizPage />} />
+        <Route path="/assignments/:assignmentId" element={<AssignmentPage />} />
         <Route
-          path="/assignments/:assignmentId"
-          element={<ScreenPlaceholderPage />}
+          path="/assessments/:assessmentId"
+          element={<AssessmentResultsPage />}
         />
         <Route path="/resources" element={<ScreenPlaceholderPage />} />
-        <Route path="/analytics" element={<ScreenPlaceholderPage />} />
+        <Route
+          path="/analytics"
+          element={<ProgressDashboardPage title="Progress & analytics" />}
+        />
         <Route path="/settings" element={<ScreenPlaceholderPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>

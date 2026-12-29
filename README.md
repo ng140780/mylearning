@@ -6,14 +6,14 @@ The application will preserve the visual direction of the exported Stitch design
 
 ## Technology stack
 
-| Area | Planned technology |
-|---|---|
-| Frontend | React, TypeScript, Vite |
-| Styling | Tailwind CSS installed locally |
-| Backend | Python, Django REST Framework |
-| Database | PostgreSQL |
-| API communication | REST/JSON |
-| Version control | Git |
+| Area              | Planned technology             |
+| ----------------- | ------------------------------ |
+| Frontend          | React, TypeScript, Vite        |
+| Styling           | Tailwind CSS installed locally |
+| Backend           | Python, Django REST Framework  |
+| Database          | PostgreSQL                     |
+| API communication | REST/JSON                      |
+| Version control   | Git                            |
 
 ## Core concepts
 
@@ -81,9 +81,9 @@ Port: 5432
 
 Change these values for a shared or production environment.
 
-## Planned application URLs
+## Application URLs
 
-The React application will be organised around routes such as:
+The React application currently exposes routes such as:
 
 - `/dashboard`
 - `/learning`
@@ -101,9 +101,13 @@ The React application will be organised around routes such as:
 - `/quizzes/:quizId`
 - `/assignments/:assignmentId`
 
+Quiz, assignment/project, assessment-results, lesson-progress, and analytics
+screens are connected to the Phase 5 APIs. General settings and resources
+remain presentation placeholders.
+
 ## Testing
 
-Run the available Phase 1 checks with:
+Run the frontend and backend checks with:
 
 ```bash
 cd frontend
@@ -121,8 +125,10 @@ The test suite currently covers:
 - React component and interaction tests.
 - Phase 2 routes and application-shell interactions.
 - Phase 3 catalogue, overview and lesson API integration tests.
+- Quiz question privacy, automatic grading, learner-scoped submissions,
+  assessment weights, and progress rollups.
 - Django health API response behavior.
-- PostgreSQL migration availability.
+- PostgreSQL schema migration availability.
 - Frontend build and lint validation.
 
 ## Phase 3 course API
@@ -183,12 +189,72 @@ The command does not create courses. If a Python course is not available, the
 Python pathway remains unlinked rather than reusing unrelated web-development
 content.
 
+## Phase 5 learning activities and progress
+
+Learning activities are canonical records, separate from course, lesson, and
+programme content. `ActivityPlacement` links one activity to one course,
+lesson, or programme node; quizzes, assignments, and projects can be reused
+without copying activity content. Assessments combine existing activities
+through weighted `AssessmentComponent` relationships.
+
+Learner records are owned by the signed-in Django user. `ProgressRecord`
+tracks an individual lesson, activity, course, pathway, programme node, or
+programme. Lesson completion and activity results update hierarchical
+rollups; children in a hierarchy contribute equally, while assessment
+components use their configured percentage weights. Summary time includes
+lesson and non-assessment activity time so aggregate assessment records are
+not counted a second time.
+
+Key Phase 5 API routes:
+
+- `GET|POST /api/activities/` and `GET|PATCH|DELETE
+/api/activities/{slug}/` (staff-only authoring; published activities are
+  readable).
+- `GET /api/activities/quizzes/{slug}/`,
+  `GET /api/activities/quizzes/{slug}/attempts/`,
+  `POST /api/activities/quizzes/{slug}/start_attempt/`, and
+  `POST /api/activities/quiz-attempts/{id}/submit/`.
+- `GET /api/activities/assignments/{slug}/` and
+  `GET|POST /api/activities/assignments/{slug}/submissions/`.
+- `GET /api/activities/assessments/` and
+  `POST /api/activities/assessments/{id}/components/`.
+- `PATCH|DELETE /api/activities/assessment-components/{id}/` for staff
+  component management.
+- `PATCH /api/activities/submission/{id}/grade/` (staff only).
+- `GET /api/progress/`, `GET /api/progress/summary/`, and
+  `POST /api/progress/lessons/{id}/`.
+- `GET /api/auth/csrf/`, `POST /api/auth/login/`,
+  `POST /api/auth/logout/`, and `GET /api/auth/me/`.
+
+The browser uses Django session authentication, cookies, and CSRF tokens.
+Create a local account with
+`cd backend && .venv/bin/python manage.py createsuperuser`, then sign in at
+`/login`. Staff accounts can manage activities through Django admin and the
+staff-only API. This phase creates no sample activity content or sample user
+credentials. Submission uploads allow configured document, source, archive,
+and image extensions up to 10 MB per file.
+
+Run Phase 5 validation with:
+
+```bash
+cd backend
+.venv/bin/python manage.py test
+.venv/bin/python manage.py makemigrations --check --dry-run
+.venv/bin/python manage.py check
+
+cd ../frontend
+npm test
+npm run lint
+npm run format:check
+npm run build
+```
+
 ## Current status
 
-**Phase 4 — Learning pathways and academic programmes: implemented; awaiting
-approval before Phase 5.**
+**Phase 5 — Learning activities and learner progress: implemented; awaiting
+approval before Phase 6.**
 
-Completed screens include the pathway catalogue and detail, programme
-catalogue and detail, and a nested programme structure editor. Course
-relationships reuse canonical course records. Quizzes, assignments, projects,
-assessments, and learner progress remain outside the approved scope.
+Completed screens include the quiz and results interface, assignment/project
+submission and feedback, weighted assessment results, lesson completion,
+course/pathway/programme progress, and progress analytics dashboard. Existing
+course, pathway, programme, and Stitch design exports remain intact.

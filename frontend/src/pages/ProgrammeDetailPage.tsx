@@ -3,6 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { Badge } from "../components/Badge";
 import { Button } from "../components/Button";
 import { Card } from "../components/Card";
+import { TargetProgressCard } from "../components/TargetProgressCard";
 import { Input, Textarea } from "../components/FormControls";
 import { EmptyState, LoadingState } from "../components/States";
 import {
@@ -266,6 +267,11 @@ export function ProgrammeDetailPage() {
           </>
         )}
       </Card>
+      <TargetProgressCard
+        targetType="academicprogramme"
+        targetId={programme.id}
+        title={programme.title}
+      />
       {error && (
         <p role="alert" className="text-error">
           {error}

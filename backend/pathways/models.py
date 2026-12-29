@@ -1,4 +1,5 @@
 from django.core.exceptions import ValidationError
+from django.contrib.contenttypes.fields import GenericRelation
 from django.db import models
 from django.utils.text import slugify
 
@@ -39,6 +40,10 @@ class LearningPathway(models.Model):
     updated_at = models.DateTimeField(auto_now=True)
     courses = models.ManyToManyField(
         Course, through="PathwayCourse", related_name="learning_pathways"
+    )
+    learning_progress = GenericRelation(
+        "activities.ProgressRecord",
+        related_query_name="pathway_progress",
     )
 
     class Meta:

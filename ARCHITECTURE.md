@@ -160,20 +160,20 @@ Course and lesson progress should not be stored on the canonical `Course` or `Le
 
 ## Frontend route and API mapping
 
-| UI area | REST resource examples |
-|---|---|
-| Dashboard | learner dashboard summary |
-| Courses | `/api/courses/` |
-| Course detail | `/api/courses/:id/` |
-| Lessons | `/api/lessons/:id/` |
-| Pathways | `/api/pathways/` |
-| Pathway detail | `/api/pathways/:id/` |
-| Programme detail | `/api/programmes/:id/` |
+| UI area             | REST resource examples       |
+| ------------------- | ---------------------------- |
+| Dashboard           | learner dashboard summary    |
+| Courses             | `/api/courses/`              |
+| Course detail       | `/api/courses/:id/`          |
+| Lessons             | `/api/lessons/:id/`          |
+| Pathways            | `/api/pathways/`             |
+| Pathway detail      | `/api/pathways/:id/`         |
+| Programme detail    | `/api/programmes/:id/`       |
 | Programme hierarchy | `/api/programmes/:id/nodes/` |
-| Resources | `/api/resources/` |
-| Progress | `/api/progress/` |
-| Quizzes | `/api/quizzes/:id/` |
-| Assignments | `/api/assignments/:id/` |
+| Resources           | `/api/resources/`            |
+| Progress            | `/api/progress/`             |
+| Quizzes             | `/api/quizzes/:id/`          |
+| Assignments         | `/api/assignments/:id/`      |
 
 The exact URLs should be finalised during implementation rather than invented beyond the Phase 0 architecture.
 
@@ -281,7 +281,60 @@ Python-specific course exists, the Python pathway is intentionally left
 without a course link instead of associating unrelated web-development
 content.
 
-Learner progress is still not implemented. Future progress should refer to a
-learner and canonical course/lesson, with pathway/programme context modeled
-separately where needed; it must not be stored on course, pathway, programme,
-or node content records.
+Phase 5 adds learner-owned progress records; the implementation details below
+supersede the earlier proposed per-entity progress tables.
+
+## Phase 5 implementation
+
+The `activities` Django application owns canonical activity definitions,
+attempts/submissions, assessment rules, and user-specific progress:
+
+- `LearningActivity` stores reusable quiz, assignment, project, or assessment
+  content. `ActivityPlacement` associates it with exactly one course, lesson,
+  or programme node and stores relationship-specific order, requirement, and
+  weight. The content is not copied when reused.
+- `QuizConfiguration` and `QuizQuestion` store quiz rules and answer keys.
+  Learner-facing serializers exclude correct answers and explanations before
+  submission. `QuizAttempt` persists the learner's randomized question and
+  option order so retries and review use the same presentation; `QuizAnswer`
+  stores the response and grading result.
+- `ActivitySubmission` stores learner-owned drafts and submissions, with
+  `SubmissionFile` rows for validated uploaded files. Staff grading records
+  the reviewer, marks, feedback, and graded timestamp.
+- `Assessment` combines reusable quiz/assignment/project activities through
+  weighted `AssessmentComponent` links instead of requiring a fixed
+  assessment structure.
+- `ProgressRecord` belongs to Django's authenticated user and points to a
+  canonical target through a content-type/object-id pair. Its generic relation
+  keeps learner state out of reusable content tables; the supported target
+  models are validated and content deletion cascades through `GenericRelation`.
+
+The API is available under `/api/activities/`, `/api/progress/`, and
+`/api/auth/`. Published, currently available activities can be read without
+logging in. Quiz attempts, submissions, and all progress reads/writes require
+session authentication. Activity authoring and grading require a staff
+account. The frontend sends session cookies and CSRF tokens; Django remains the
+authority for permissions, answer validation, grading, and completion rules.
+
+Progress is written on lesson completion, quiz submission, assignment
+submission, and staff grading. Rollups are synchronously derived from
+published/required children: lesson/activity to topic, topic to section,
+section to course, required courses to pathway, and configured course/node
+children to programme nodes and programmes. Ordinary hierarchy children
+contribute equally. Assessment results instead use each component's percentage
+weight; a missing component score contributes zero and a required component
+must be complete before the assessment can be complete.
+
+Time is recorded for lessons and individual quiz/submission activity records.
+Dashboard totals exclude aggregate assessment time to avoid counting the same
+component activity twice. `GET /api/progress/summary/` returns per-type
+progress, totals, and recent records; course, pathway, and programme detail
+pages locate the learner's record by its target type and ID.
+
+## Current scope boundary
+
+Phase 5 does not implement a dedicated React authoring workflow, user
+registration/password recovery, semantic grading, or production media storage.
+Staff use Django admin or the protected APIs to author activities and grade
+work. Settings and resource-library routes outside the activity/progress
+requirements remain placeholders. No Phase 6 deployment work has started.

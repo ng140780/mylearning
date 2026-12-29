@@ -331,13 +331,12 @@ stores its order within that node. A unique pair constraint prevents duplicate
 course links to the same node; a course remains reusable in other nodes and
 programmes.
 
-### Progress connection (deferred)
+### Progress connection (Phase 4 plan; implemented differently in Phase 5)
 
-Phase 4 adds no learner progress columns. A later progress table should
-reference the learner and canonical course or lesson. If a learner's route
-through a pathway or programme matters, store that context as a separate
-relationship on the learner-progress record rather than copying course
-completion into `PathwayCourse` or `ProgrammeNodeCourse`.
+Phase 4 added no learner progress columns. Phase 5 uses one user-owned
+`ProgressRecord` table, described below, rather than the separate progress
+tables proposed in the initial design. Course completion is never copied into
+`PathwayCourse` or `ProgrammeNodeCourse`.
 
 ### LearnerCourseProgress
 
@@ -420,3 +419,92 @@ During implementation, add:
 - Validation preventing a programme node from linking to a course outside its intended programme context.
 
 These constraints prevent duplicate relationships and inconsistent progress.
+
+## Phase 5 learning activity schema
+
+The separate learner entities above are the initial Phase 0 proposal. Phase 5
+implements `QuizAttempt`, `ActivitySubmission`, and `ProgressRecord` instead;
+the actual schema follows.
+
+### LearningActivity and ActivityPlacement
+
+`LearningActivity` is the canonical definition for a quiz, assignment,
+practical project, or assessment. It stores title/slug, instructions,
+availability dates, publication status, JSON completion requirements,
+maximum attempts, late-submission rules, and maximum marks.
+
+`ActivityPlacement` associates an activity with exactly one of:
+
+- A reusable `Course`.
+- A specific `Lesson`.
+- A flexible `ProgrammeNode`.
+
+The placement row owns display order, whether the activity is required, and
+its optional weight. Database checks require one target and keep a weight in
+the 0–100 range. This separates where an activity is used from the activity
+content itself. A pathway obtains activity progress through its required
+courses rather than copying activity placements.
+
+### QuizConfiguration, QuizQuestion, QuizAttempt, and QuizAnswer
+
+- `QuizConfiguration` is a one-to-one extension for a quiz activity. It stores
+  the passing mark and whether questions and answer options are randomized.
+- `QuizQuestion` stores prompt, supported question type, JSON answer options,
+  private correct answer, explanation, marks, and order. Validation checks
+  option identifiers and correct-answer shape for multiple choice,
+  true/false, and short-answer questions.
+- `QuizAttempt` belongs to a learner and quiz and stores attempt number,
+  persisted question/option order, score, status, timestamps, and elapsed
+  seconds. A uniqueness constraint prevents duplicate attempt numbers per
+  learner/quiz.
+- `QuizAnswer` stores each response, correctness, and awarded marks. Its
+  uniqueness constraint permits one answer per question per attempt.
+
+Learner serializers never include the correct answer. Explanations are
+returned with answer review only after the attempt is submitted.
+
+### Assessment and AssessmentComponent
+
+An `Assessment` is the assessment-typed `LearningActivity` plus a one-to-one
+assessment configuration with maximum and passing marks. `AssessmentComponent`
+references an existing quiz, assignment, or project and stores its weight,
+maximum marks, required flag, and position. Component activities remain
+independently reusable. Component weights are validated not to exceed 100%;
+assessment percentage is the sum of each component's score ratio multiplied
+by its configured percentage.
+
+### ActivitySubmission and SubmissionFile
+
+`ActivitySubmission` belongs to a learner and assignment/project activity.
+Each submission stores its attempt number, text, repository URL, status,
+submission time, score, feedback, grading user/time, and elapsed seconds.
+The unique learner/activity/attempt constraint prevents duplicate submission
+numbers. `SubmissionFile` stores upload path and original filename; validation
+limits files to 10 MB and a documented extension allow-list.
+
+### ProgressRecord
+
+`ProgressRecord` links a Django user to a supported content object using
+`ContentType` plus `object_id`. It records status, percentage, attempts,
+score/max score, time, and lifecycle timestamps. A unique constraint prevents
+duplicate learner/target records; an index supports learner status and target
+lookups. Generic relations on courses, sections, topics, lessons, pathways,
+programmes, nodes, and activities remove their dependent progress rows when
+canonical content is deleted. Validation limits target models to supported
+learning entities.
+
+The generic reference avoids learner-progress columns on canonical content.
+The Phase 5 unique key is one record per learner and target. Programme/pathway
+context comes from hierarchy rollups, not duplicated course records.
+
+### Progress calculation and constraints
+
+Lesson completion, activity submission/grading, and quiz submission write
+leaf progress. Aggregates are recalculated from published lessons, required
+activities, pathway course links, and programme node/course links. Sibling
+items contribute equally to ordinary hierarchy percentages; assessments use
+their explicit component weights. Lesson and non-assessment activity seconds
+are used for dashboard totals so assessment rollups do not double-count time.
+
+API writes additionally enforce user ownership, availability, attempt limits,
+deadlines, file limits, score bounds, and staff-only authoring/grading.

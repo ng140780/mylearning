@@ -177,3 +177,56 @@ Date: 2026-12-30
 - No quiz, assignment, project, assessment, or learner progress behavior was
   added.
 - The original Stitch exports were not modified.
+
+## Phase 5 — Learning activities and learner progress
+
+Date: 2026-12-30
+
+### Added
+
+- Added the `activities` Django app with reusable activities and explicit
+  course/lesson/programme-node placements.
+- Added quiz configurations, typed questions, randomized attempt order,
+  learner-owned answers, automatic supported-question grading, and score
+  review without exposing answer keys before submission.
+- Added assignment/project submissions, attempt history, uploads with
+  extension and size validation, deadlines, staff feedback, and manual grading.
+- Added weighted assessment components and result calculation.
+- Added per-user progress records for lessons, activities, courses, pathways,
+  programmes, and programme nodes, plus synchronous rollups and analytics
+  summary API.
+- Added Django session login/logout, CSRF, and current-user APIs; learner
+  records are isolated by the authenticated user and authoring/grading is
+  staff-only.
+- Connected quiz, assignment/project, lesson-completion, and progress screens
+  to the backend with loading, error, empty, and success states.
+- Added three activities migrations and tests for validation, grading,
+  ownership, rollups, file limits, availability, and session authentication.
+
+### Design and data decisions
+
+- Activities and courses remain canonical reusable records; placement rows
+  capture where an activity applies.
+- Learner progress remains outside canonical educational content and uses
+  Django's authenticated user.
+- Ordinary hierarchy rollups use equal child weighting. Assessment results
+  use explicit component percentages.
+- Summary elapsed time includes lesson and non-assessment activity records,
+  excluding assessment aggregates to prevent duplicate totals.
+- Session authentication uses Django's built-in user model; registration,
+  semantic short-answer grading, production media storage, and a dedicated
+  React activity-authoring workflow are not part of this phase.
+- No sample activity or learner credentials were created. Existing `design/`
+  files remain unchanged.
+
+### Verification
+
+- Full Django suite: 31 tests passed.
+- Frontend suite: 27 tests passed.
+- Frontend TypeScript production build passed.
+- Django migration drift check and system check passed.
+- Frontend lint exits successfully with three existing React effect-state
+  warnings in the course catalogue, course overview, and lesson player.
+- Prettier passes for Phase 5-touched files. A repository-wide check still
+  reports formatting differences in the original Stitch HTML exports,
+  `STITCH_DESIGN_AUDIT.md`, and the untouched frontend Vite configuration.

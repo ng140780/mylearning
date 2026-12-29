@@ -1,4 +1,4 @@
-from django.contrib.contenttypes.fields import GenericForeignKey
+from django.contrib.contenttypes.fields import GenericForeignKey, GenericRelation
 from django.contrib.contenttypes.models import ContentType
 from django.core.exceptions import ValidationError
 from django.db import models
@@ -41,6 +41,10 @@ class Course(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    learning_progress = GenericRelation(
+        "activities.ProgressRecord",
+        related_query_name="course_progress",
+    )
 
     class Meta:
         ordering = ["title"]
@@ -73,6 +77,10 @@ class CourseSection(models.Model):
     title = models.CharField(max_length=180)
     description = models.TextField(blank=True)
     display_order = models.PositiveIntegerField(default=0)
+    learning_progress = GenericRelation(
+        "activities.ProgressRecord",
+        related_query_name="section_progress",
+    )
 
     class Meta:
         ordering = ["display_order", "id"]
@@ -97,6 +105,10 @@ class CourseTopic(models.Model):
     title = models.CharField(max_length=180)
     description = models.TextField(blank=True)
     display_order = models.PositiveIntegerField(default=0)
+    learning_progress = GenericRelation(
+        "activities.ProgressRecord",
+        related_query_name="topic_progress",
+    )
 
     class Meta:
         ordering = ["display_order", "id"]
@@ -148,6 +160,10 @@ class Lesson(models.Model):
     )
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+    learning_progress = GenericRelation(
+        "activities.ProgressRecord",
+        related_query_name="lesson_progress",
+    )
 
     class Meta:
         ordering = ["display_order", "id"]
