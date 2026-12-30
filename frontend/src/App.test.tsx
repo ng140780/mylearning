@@ -431,6 +431,9 @@ function renderRoute(
 describe("MyLearning application routes and shell", () => {
   it.each([
     ["/dashboard", "Dashboard"],
+    ["/notes", "Notes"],
+    ["/planner", "Learning planner"],
+    ["/search", "Global search"],
     ["/courses", "Course catalogue"],
     [
       "/courses/introduction-to-web-development",

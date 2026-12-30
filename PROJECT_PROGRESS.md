@@ -2,7 +2,7 @@
 
 ## Current phase
 
-**Phase 6: Final integration, security and deployment preparation**
+**Phase 7: Advanced features and personalisation**
 
 Status: **Implementation and local verification complete — awaiting approval**
 
@@ -13,6 +13,8 @@ Phase 5 Git checkpoint: `550790c feat: implement learning activities and learner
 Phase 6 implementation and verification are complete. The Phase 6 Git
 checkpoint is recorded in the corresponding phase commit. No production
 deployment was performed. The original `design/` exports remain unchanged.
+
+Phase 7 Git checkpoint: `feat: add personalised learning tools and analytics`
 
 ## Development phases
 
@@ -52,6 +54,11 @@ deployment was performed. The original `design/` exports remain unchanged.
    - Expand tests and accessibility checks.
    - Review production configuration.
    - Complete deployment documentation.
+
+8. **Phase 7 — Advanced features and personalisation**
+   - Add learner notes, bookmarks, schedules and personal data export.
+   - Add global search across public and personal learning content.
+   - Improve resource discovery and learner analytics.
 
 ## Completed tasks
 
@@ -186,10 +193,22 @@ deployment was performed. The original `design/` exports remain unchanged.
   `react(set-state-in-effect)` warnings in course catalogue, overview, and
   lesson player. No browser console errors or failing API responses remained
   in the final live route checks.
+- Added the `personal` Django app with learner-owned lesson notes, generic
+  content bookmarks, and reschedulable learning schedule items.
+- Added personal dashboard, global search, notes, bookmark library, learning
+  planner, and learner analytics React screens; lesson and course pages now
+  expose bookmark actions and lesson pages can save lesson notes.
+- Added resource category/tag filtering and personal resource bookmarks.
+- Added JSON personal-data export and endpoint-backed analytics derived from
+  stored progress, quiz attempts and submissions.
+- Added 6 focused Phase 7 backend tests. Full backend suite passes 48 tests
+  and frontend suite passes 31 tests.
+- Frontend TypeScript production build passes; lint exits successfully with
+  existing effect warnings plus one new searchable-effect warning.
 
 ## Pending tasks
 
-- Review Phase 6 and approve any future work explicitly.
+- Review Phase 7 and approve any future work explicitly.
 - Production still requires real secret management, PostgreSQL, DNS/TLS,
   service permissions, backups/restore drills, monitoring, and an operator
   review of the deployment examples.
@@ -231,15 +250,23 @@ deployment was performed. The original `design/` exports remain unchanged.
 - Browser verification covered the sample course at mobile and desktop widths;
   not every route or every intermediate tablet breakpoint received a manual
   visual comparison against PNG previews.
+- Phase 7 analytics are derived from existing stored progress and activity
+  records. Missing values are explicitly identified as unavailable; no zero
+  score or completion is invented for missing quiz/submission data.
+- Phase 7 notes, bookmarks and schedule items use session authentication and
+  are isolated by Django learner ownership. No shared-family or group
+  personalisation behavior is included.
+- Global search currently performs database ILIKE-style text queries and is
+  not backed by a search engine or relevance ranking index.
 
 ## Next steps
 
-1. Review the Phase 6 implementation, tests, and deployment limitations.
+1. Review the Phase 7 implementation, tests, and personalisation limitations.
 2. Wait for explicit approval before starting another development phase.
 3. If deployment is separately approved, validate the documented procedure on
    a non-production Linux environment before any live release.
 
 ## Approval checkpoint
 
-**Phase 6 is locally complete. Do not start further implementation or deploy
-the application until the user approves.**
+**Phase 7 is locally complete. Do not start another implementation phase or
+deploy the application until the user approves.**

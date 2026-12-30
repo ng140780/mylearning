@@ -413,3 +413,21 @@ outside the Nginx document root. Exercise migrations, backups, restore, health
 probes, permissions, and logs on a non-production Linux environment before a
 live release. No production host or monitoring system is configured by this
 repository.
+
+## Phase 7 personalisation workflow
+
+- Keep `LessonNote`, `Bookmark`, and `LearningScheduleItem` in the
+  user-owned `personal` Django app. Never place personal fields on canonical
+  course or lesson models.
+- Scope every personal viewset and export to `request.user`; generic bookmark
+  and schedule targets must be validated against supported educational models.
+- Global search combines public published content with authenticated personal
+  notes. Never return another learner's notes.
+- Resource category and tags are filter metadata on `LearningResource`; retain
+  existing file-signature and URL validation.
+- Dashboard and analytics endpoints read existing progress, quiz attempt,
+  submission, and schedule rows. Use `data_available` or explicit unavailable
+  states rather than presenting missing data as zero.
+- Test learner isolation, duplicate bookmarks, note CRUD, schedule rescheduling,
+  search navigation, resource filters, personal export, and analytics
+  availability in both Django and React tests.

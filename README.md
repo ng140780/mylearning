@@ -102,6 +102,9 @@ The React application currently exposes routes such as:
 - `/resources`
 - `/analytics`
 - `/settings`
+- `/notes`
+- `/planner`
+- `/search`
 - `/lessons/:lessonId`
 - `/quizzes/:quizId`
 - `/assignments/:assignmentId`
@@ -274,10 +277,36 @@ npm run format:check
 npm run build
 ```
 
+## Phase 7 personalisation
+
+Phase 7 adds learner-owned notes, bookmarks and learning schedules. Notes are
+created from lesson screens and can be searched and edited in `/notes`.
+Schedules support target dates, rescheduling, overdue filtering and completion
+status in `/planner`. `/search` combines public learning content with the
+signed-in learner's notes. `/dashboard` and `/analytics` derive personal
+summaries from stored progress and activity records.
+
+The personal API includes:
+
+- `GET|POST|PATCH|DELETE /api/personal/notes/`
+- `GET|POST|DELETE /api/personal/bookmarks/`
+- `GET|POST|PATCH|DELETE /api/personal/schedule/`
+- `GET /api/personal/search/?q=...&type=...`
+- `GET /api/personal/dashboard/`
+- `GET /api/personal/analytics/`
+- `GET /api/personal/export/`
+
+Learning resources support `category` and `tag` query filters. The export
+downloads JSON containing only the signed-in learner's personal records and
+progress references.
+
+The Phase 7 test baseline is 48 backend tests and 31 frontend tests. Frontend
+lint exits successfully with React effect-state warnings.
+
 ## Current status
 
-**Phase 6 — Integration, security, and deployment preparation: implementation
-and local validation complete; awaiting approval before any further phase.**
+**Phase 7 — Personalisation and advanced features: implementation and local
+validation complete; awaiting approval before any further phase.**
 
 No production deployment has been performed. Review
 [DEPLOYMENT.md](./DEPLOYMENT.md) and its checklist; host-specific TLS, database,

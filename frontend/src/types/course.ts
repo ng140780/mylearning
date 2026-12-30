@@ -12,6 +12,8 @@ export interface LearningResource {
   file_url: string | null;
   external_url: string;
   metadata: Record<string, unknown>;
+  category: string;
+  tags: string[];
 }
 
 export interface LessonContentBlock {

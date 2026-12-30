@@ -54,6 +54,7 @@ INSTALLED_APPS = [
     'pathways',
     'programmes',
     'activities',
+    'personal',
 ]
 
 MIDDLEWARE = [

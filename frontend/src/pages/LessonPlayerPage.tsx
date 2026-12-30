@@ -9,6 +9,9 @@ import { getCourse, getLesson } from "../services/courseService";
 import { setLessonProgress } from "../services/activityService";
 import { ApiError } from "../services/apiClient";
 import type { CourseDetail, Lesson } from "../types/course";
+import { Textarea, Input } from "../components/FormControls";
+import { useCurrentSession } from "../hooks/useCurrentSession";
+import { createBookmark, createNote } from "../services/personalService";
 
 export function LessonPlayerPage() {
   const { lessonId } = useParams();
@@ -22,6 +25,10 @@ export function LessonPlayerPage() {
   const [completionNeedsSignIn, setCompletionNeedsSignIn] = useState(false);
   const [savingCompletion, setSavingCompletion] = useState(false);
   const lessonOpenedAt = useRef<number | null>(null);
+  const { session } = useCurrentSession();
+  const [noteTitle, setNoteTitle] = useState("");
+  const [noteBody, setNoteBody] = useState("");
+  const [noteMessage, setNoteMessage] = useState("");
 
   useEffect(() => {
     if (!lessonId) return;
@@ -203,6 +210,54 @@ export function LessonPlayerPage() {
               Learning activities
             </h2>
             <ActivityLinks activities={lesson.activities} />
+          </Card>
+        )}
+        {session?.authenticated && (
+          <Card className="grid gap-3 p-5">
+            <h2 className="font-headline text-headline-sm">Lesson note</h2>
+            <Input
+              aria-label="Lesson note title"
+              placeholder="Note title"
+              value={noteTitle}
+              onChange={(event) => setNoteTitle(event.target.value)}
+            />
+            <Textarea
+              aria-label="Lesson note text"
+              placeholder="Write a note about this lesson"
+              value={noteBody}
+              onChange={(event) => setNoteBody(event.target.value)}
+            />
+            <div className="flex gap-2">
+              <Button
+                onClick={async () => {
+                  if (!noteBody.trim()) return;
+                  await createNote({
+                    lesson: lesson.id,
+                    title: noteTitle,
+                    body: noteBody,
+                  });
+                  setNoteTitle("");
+                  setNoteBody("");
+                  setNoteMessage("Note saved.");
+                }}
+              >
+                Save note
+              </Button>
+              <Button
+                variant="secondary"
+                onClick={async () => {
+                  await createBookmark("lesson", lesson.id);
+                  setNoteMessage("Lesson bookmarked.");
+                }}
+              >
+                Bookmark lesson
+              </Button>
+            </div>
+            {noteMessage && (
+              <p className="text-body-sm text-tertiary" role="status">
+                {noteMessage}
+              </p>
+            )}
           </Card>
         )}
 

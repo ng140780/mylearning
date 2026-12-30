@@ -134,6 +134,12 @@ class LearningResourceViewSet(viewsets.ReadOnlyModelViewSet):
 
     def get_queryset(self):
         queryset = LearningResource.objects.select_related("content_type")
+        category = self.request.query_params.get("category")
+        tag = self.request.query_params.get("tag")
+        if category:
+            queryset = queryset.filter(category__iexact=category)
+        if tag:
+            queryset = queryset.filter(tags__icontains=tag)
         if self.request.user.is_staff:
             return queryset
 

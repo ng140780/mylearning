@@ -294,3 +294,41 @@ Date: 2026-12-30
   regression test.
 - No production host, DNS, TLS endpoint, backup automation, or monitoring
   service was configured. Production readiness is not claimed.
+
+## Phase 7 — Advanced features and personalisation
+
+Date: 2026-12-30
+
+### Added
+
+- Added a Django `personal` app with learner-owned `LessonNote`, generic
+  `Bookmark`, and `LearningScheduleItem` models and migrations.
+- Added personal notes CRUD, searchable notes, course/lesson/resource
+  bookmarks, bookmark deletion, schedule CRUD, rescheduling and overdue
+  filtering, and learner-scoped JSON export.
+- Added global search across published courses, lessons, pathways, programmes,
+  resources, activities and authenticated personal notes.
+- Added personalised dashboard, learning planner, notes/bookmark library,
+  global search and learner analytics React screens.
+- Added category and tag fields plus category/tag filtering to learning
+  resources. Added bookmark controls to course, lesson and resource screens.
+- Added analytics derived from stored progress, quiz attempts and submissions,
+  including explicit unavailable-data states rather than fabricated zero
+  values.
+
+### Verification
+
+- Focused Phase 7 Django tests pass.
+- Full Django suite: 48 tests pass.
+- Frontend suite: 31 tests pass.
+- Frontend production build passes.
+- Django migration drift check and system check pass.
+- Frontend lint exits successfully; existing React effect-state warnings remain,
+  plus a global-search debounce effect warning.
+
+### Restrictions respected
+
+- No canonical course content or progress records were duplicated.
+- Personal records remain owned by Django's authenticated learner.
+- No deployment or additional learning domain phase was started.
+- Original Stitch exports remain unchanged.

@@ -318,6 +318,8 @@ class LearningResource(models.Model):
     )
     external_url = models.URLField(blank=True)
     metadata = models.JSONField(default=dict, blank=True)
+    category = models.CharField(max_length=80, blank=True)
+    tags = models.JSONField(default=list, blank=True)
     content_type = models.ForeignKey(
         ContentType,
         on_delete=models.CASCADE,
@@ -342,6 +344,10 @@ class LearningResource(models.Model):
             )
         if not isinstance(self.metadata, dict):
             raise ValidationError({"metadata": "Metadata must be an object."})
+        if not isinstance(self.tags, list) or not all(
+            isinstance(tag, str) for tag in self.tags
+        ):
+            raise ValidationError({"tags": "Tags must be a list of strings."})
 
     def __str__(self):
         return self.title

@@ -372,3 +372,24 @@ TLS endpoint, backup automation, external monitoring, malware scanning, or
 durable object storage has been configured. Account registration/password
 recovery and a dedicated React activity-authoring workflow remain out of
 scope; staff use Django admin or the protected APIs to author and grade.
+
+## Phase 7 personalisation implementation
+
+The `personal` Django app owns learner-specific notes, bookmarks, schedules,
+search behavior and export endpoints. It does not copy or own canonical
+educational content:
+
+- `LessonNote` belongs to a learner and a canonical `Lesson`.
+- `Bookmark` uses a generic content reference limited to lessons, courses and
+  learning resources. A unique learner/content/object constraint prevents
+  duplicate bookmarks.
+- `LearningScheduleItem` belongs to a learner and may optionally reference a
+  course, lesson or resource.
+- Analytics read existing `ProgressRecord`, quiz attempt and submission rows.
+  They do not maintain a second analytics database.
+- Personal data export returns JSON for the authenticated learner only.
+
+Global search combines published public domain records with authenticated
+learner notes. Search never crosses learner boundaries. React routes use
+`/notes`, `/planner`, `/search`, the personalised `/dashboard`, and
+`/analytics` for these capabilities.

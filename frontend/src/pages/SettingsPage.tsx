@@ -68,6 +68,13 @@ export function SettingsPage() {
           >
             {isLoggingOut ? "Signing out…" : "Sign out"}
           </Button>
+          <a
+            href="/api/personal/export/"
+            className="inline-flex w-fit rounded px-4 py-2 text-label-md font-semibold text-primary underline"
+            download
+          >
+            Export personal learning data
+          </a>
         </div>
       ) : (
         <div className="mt-4 flex flex-col gap-3">

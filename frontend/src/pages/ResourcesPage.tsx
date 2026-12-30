@@ -6,18 +6,22 @@ import { Input } from "../components/FormControls";
 import { EmptyState, LoadingState } from "../components/States";
 import { getResources } from "../services/resourceService";
 import type { LearningResource, PaginatedResponse } from "../types/course";
+import { createBookmark } from "../services/personalService";
+import { Select } from "../components/FormControls";
 
 export function ResourcesPage() {
   const [pageData, setPageData] =
     useState<PaginatedResponse<LearningResource> | null>(null);
   const [search, setSearch] = useState("");
   const [page, setPage] = useState(1);
+  const [category, setCategory] = useState("");
+  const [tag, setTag] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
   useEffect(() => {
     let active = true;
-    getResources({ search, page })
+    getResources({ search, page, category, tag })
       .then((response) => active && setPageData(response))
       .catch((cause: unknown) => {
         if (active) {
@@ -32,7 +36,7 @@ export function ResourcesPage() {
     return () => {
       active = false;
     };
-  }, [search, page]);
+  }, [search, page, category, tag]);
 
   function updateSearch(value: string) {
     setError("");
@@ -55,13 +59,23 @@ export function ResourcesPage() {
         </p>
       </header>
       <Card className="p-4">
-        <Input
-          type="search"
-          aria-label="Search learning resources"
-          placeholder="Search resources"
-          value={search}
-          onChange={(event) => updateSearch(event.target.value)}
-        />
+        <div className="grid gap-3 md:grid-cols-[1fr_180px_180px]">
+          <Input
+            type="search"
+            aria-label="Search learning resources"
+            placeholder="Search resources"
+            value={search}
+            onChange={(event) => updateSearch(event.target.value)}
+          />
+          <Select aria-label="Filter resources by category" value={category} onChange={(event) => { setPage(1); setCategory(event.target.value); }}>
+            <option value="">All categories</option>
+            <option value="Reference">Reference</option>
+            <option value="Practice">Practice</option>
+            <option value="Tools">Tools</option>
+            <option value="Documentation">Documentation</option>
+          </Select>
+          <Input aria-label="Filter resources by tag" placeholder="Filter tag" value={tag} onChange={(event) => { setPage(1); setTag(event.target.value); }} />
+        </div>
       </Card>
       {loading && <LoadingState label="Loading learning resources" />}
       {error && (
@@ -108,6 +122,22 @@ export function ResourcesPage() {
                       This resource has no file or external link.
                     </p>
                   )}
+                  <Button
+                    variant="secondary"
+                    onClick={async () => {
+                      try {
+                        await createBookmark("resource", resource.id);
+                      } catch (cause) {
+                        setError(
+                          cause instanceof Error
+                            ? cause.message
+                            : "Unable to bookmark this resource.",
+                        );
+                      }
+                    }}
+                  >
+                    Bookmark
+                  </Button>
                 </Card>
               );
             })}

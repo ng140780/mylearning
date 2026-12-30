@@ -541,3 +541,20 @@ deadlines, file limits, score bounds, and staff-only authoring/grading.
 The private storage backend is local filesystem storage. Production operators
 must configure filesystem permissions and backup/restore procedures; object
 storage, malware scanning, and automated retention are not implemented.
+
+## Phase 7 personal learning schema
+
+`LessonNote` belongs to a learner and canonical `Lesson`, and stores an optional
+title, body, and timestamps. `Bookmark` belongs to a learner and generic
+references limited to `Course`, `Lesson`, or `LearningResource`; a unique
+constraint prevents duplicate learner/object bookmarks.
+
+`LearningScheduleItem` belongs to a learner and stores title, notes, target
+date, planned/actual minutes, and status. An optional generic target can
+reference a course, lesson or resource. Both target fields must be present or
+both absent. Schedules remain separate from canonical progress and can refer
+to the same educational object without duplicating it.
+
+`LearningResource` also stores a category and JSON tag list for discovery.
+Categories and tags are metadata only; they do not create duplicate resources
+or change existing public-file validation.

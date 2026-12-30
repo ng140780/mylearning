@@ -11,12 +11,16 @@ import { ProgrammeDetailPage } from "./pages/ProgrammeDetailPage";
 import { ProgrammeEditorPage } from "./pages/ProgrammeEditorPage";
 import { QuizPage } from "./pages/QuizPage";
 import { AssignmentPage } from "./pages/AssignmentPage";
-import { ProgressDashboardPage } from "./pages/ProgressDashboardPage";
 import { LoginPage } from "./pages/LoginPage";
 import { AssessmentResultsPage } from "./pages/AssessmentResultsPage";
 import { SettingsPage } from "./pages/SettingsPage";
 import { ResourcesPage } from "./pages/ResourcesPage";
 import { MyLearningPage } from "./pages/MyLearningPage";
+import { PersonalDashboardPage } from "./pages/PersonalDashboardPage";
+import { NotesPage } from "./pages/NotesPage";
+import { PlannerPage } from "./pages/PlannerPage";
+import { GlobalSearchPage } from "./pages/GlobalSearchPage";
+import { LearnerAnalyticsPage } from "./pages/LearnerAnalyticsPage";
 
 /** Keep routed domain pages inside the same responsive Stitch application shell. */
 function App() {
@@ -27,7 +31,7 @@ function App() {
         <Route path="/" element={<Navigate to="/dashboard" replace />} />
         <Route
           path="/dashboard"
-          element={<ProgressDashboardPage title="Dashboard" />}
+          element={<PersonalDashboardPage />}
         />
         <Route path="/courses" element={<CourseCataloguePage />} />
         <Route path="/courses/:courseId" element={<CourseOverviewPage />} />
@@ -51,9 +55,12 @@ function App() {
           element={<AssessmentResultsPage />}
         />
         <Route path="/resources" element={<ResourcesPage />} />
+        <Route path="/notes" element={<NotesPage />} />
+        <Route path="/planner" element={<PlannerPage />} />
+        <Route path="/search" element={<GlobalSearchPage />} />
         <Route
           path="/analytics"
-          element={<ProgressDashboardPage title="Progress & analytics" />}
+          element={<LearnerAnalyticsPage />}
         />
         <Route path="/settings" element={<SettingsPage />} />
         <Route path="*" element={<NotFoundPage />} />

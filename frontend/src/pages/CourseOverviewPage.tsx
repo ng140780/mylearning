@@ -10,12 +10,16 @@ import { EmptyState, LoadingState } from "../components/States";
 import { getCourse } from "../services/courseService";
 import type { CourseDetail } from "../types/course";
 import courseImage from "../assets/shared/course-web.png";
+import { useCurrentSession } from "../hooks/useCurrentSession";
+import { createBookmark } from "../services/personalService";
 
 export function CourseOverviewPage() {
   const { courseId } = useParams();
   const [course, setCourse] = useState<CourseDetail | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const { session } = useCurrentSession();
+  const [bookmarkMessage, setBookmarkMessage] = useState("");
 
   useEffect(() => {
     if (!courseId) return;
@@ -91,6 +95,24 @@ export function CourseOverviewPage() {
                 <strong>Lessons:</strong> {lessonCount}
               </span>
             </div>
+            {session?.authenticated && (
+              <div className="mt-4">
+                <Button
+                  variant="secondary"
+                  onClick={async () => {
+                    await createBookmark("course", course.id);
+                    setBookmarkMessage("Course bookmarked.");
+                  }}
+                >
+                  Bookmark course
+                </Button>
+                {bookmarkMessage && (
+                  <p className="mt-2 text-body-sm text-tertiary" role="status">
+                    {bookmarkMessage}
+                  </p>
+                )}
+              </div>
+            )}
           </div>
         </div>
       </Card>

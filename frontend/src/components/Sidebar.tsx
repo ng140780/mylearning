@@ -14,6 +14,9 @@ const mainNavigation = [
   { to: "/courses", label: "Courses", icon: "menu_book" },
   { to: "/programmes", label: "Academic Programmes", icon: "school" },
   { to: "/resources", label: "Resources", icon: "folder_open" },
+  { to: "/notes", label: "Notes", icon: "edit_note" },
+  { to: "/planner", label: "Learning Planner", icon: "calendar_month" },
+  { to: "/search", label: "Search", icon: "search" },
   { to: "/analytics", label: "Progress & Analytics", icon: "insights" },
 ];
 

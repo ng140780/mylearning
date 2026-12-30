@@ -21,6 +21,8 @@ class LearningResourceSerializer(serializers.ModelSerializer):
             "file_url",
             "external_url",
             "metadata",
+            "category",
+            "tags",
         ]
 
     def get_file_url(self, obj):
