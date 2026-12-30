@@ -260,7 +260,7 @@ class CourseSectionWriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = CourseSection
         fields = ["id", "course", "title", "description", "display_order"]
-        read_only_fields = ["id"]
+        read_only_fields = ["id", "display_order"]
 
     def validate_title(self, value):
         if not value.strip():
@@ -272,7 +272,7 @@ class CourseTopicWriteSerializer(serializers.ModelSerializer):
     class Meta:
         model = CourseTopic
         fields = ["id", "section", "title", "description", "display_order"]
-        read_only_fields = ["id"]
+        read_only_fields = ["id", "display_order"]
 
     def validate_title(self, value):
         if not value.strip():
@@ -296,7 +296,7 @@ class LessonWriteSerializer(serializers.ModelSerializer):
             "display_order",
             "publication_status",
         ]
-        read_only_fields = ["id"]
+        read_only_fields = ["id", "display_order"]
 
     def validate_title(self, value):
         if not value.strip():

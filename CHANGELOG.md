@@ -398,6 +398,22 @@ Date: 2026-12-30
   staff/superuser owner account named `mylearning-owner`.
 - Automatic login is enabled only with `DEBUG=true` and `AUTO_LOGIN=true`.
 - Production middleware behavior is disabled by the `DEBUG=false` guard.
+
+## Browser verification fixes
+
+Date: 2026-12-30
+
+- Restored full lesson read serialization after Phase 8 authoring changes, so
+  direct lesson routes include course navigation, resources and activities.
+- Fixed curriculum append ordering so sections, topics and lessons can be
+  created alongside existing 1-based display positions.
+- Fixed assignment/activity creation by restoring the `Decimal` import.
+- Fixed duplicate React keys in AI chat message rendering.
+- Added a local short-lived database connection default to reduce idle
+  PostgreSQL connections during repeated browser/test runs.
+- Removed browser-test personal records and progress after verification.
+- Verified desktop and mobile route rendering, mutations and console/network
+  behavior. Final backend suite: 60 tests; frontend suite: 32 tests.
 - Django migration drift and system checks pass.
 
 ### Known limitations

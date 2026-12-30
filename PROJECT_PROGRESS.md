@@ -237,6 +237,21 @@ Phase 9 Git checkpoint: `5fec705 feat: add AI-assisted learning and content gene
 - Added learner-owned AI conversations with lesson/course grounding metadata
   and safe unavailable-provider responses.
 - Full Phase 9 validation: 57 Django tests and 32 frontend tests pass.
+- Browser validation of the live app found and fixed direct lesson retrieval
+  after the authoring serializer change; lesson pages now retain course,
+  previous/next, resource and activity navigation fields.
+- Browser validation found and fixed display-order collisions when adding
+  course sections, topics or lessons. New records now append after the highest
+  existing position.
+- Browser validation found and fixed activity creation by importing `Decimal`
+  in the activity serializer.
+- Desktop and mobile smoke routes passed for learner, assistant, resources,
+  notes, planner, search, analytics and administration areas. No page errors,
+  failed API responses or horizontal overflow remained in the final route pass.
+- Automated browser-test records for notes, bookmarks, schedules, progress,
+  conversations, sections and activities were removed after verification.
+- Final backend suite: 60 tests pass with `--keepdb`; frontend suite: 32 tests
+  pass and the production build passes.
 
 ## Pending tasks
 

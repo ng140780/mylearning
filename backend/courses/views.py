@@ -230,6 +230,17 @@ class CourseSectionViewSet(viewsets.ModelViewSet):
     ordering_fields = ["display_order", "title"]
     serializer_class = CourseSectionWriteSerializer
 
+    def perform_create(self, serializer):
+        course = serializer.validated_data["course"]
+        previous = CourseSection.objects.filter(course=course).aggregate(
+            order=Max("display_order")
+        )["order"]
+        serializer.save(
+            display_order=(previous if previous is not None else 0) + 1
+            if previous is not None
+            else 0
+        )
+
     def destroy(self, request, *args, **kwargs):
         section = self.get_object()
         progress_count = section.topics.filter(
@@ -297,6 +308,17 @@ class CourseTopicViewSet(viewsets.ModelViewSet):
     filter_backends = [OrderingFilter]
     ordering_fields = ["display_order", "title"]
     serializer_class = CourseTopicWriteSerializer
+
+    def perform_create(self, serializer):
+        section = serializer.validated_data["section"]
+        previous = CourseTopic.objects.filter(section=section).aggregate(
+            order=Max("display_order")
+        )["order"]
+        serializer.save(
+            display_order=(previous if previous is not None else 0) + 1
+            if previous is not None
+            else 0
+        )
 
     def destroy(self, request, *args, **kwargs):
         topic = self.get_object()
@@ -376,7 +398,24 @@ class LessonViewSet(viewsets.ModelViewSet):
     filter_backends = [SearchFilter, OrderingFilter]
     search_fields = ["title", "description"]
     ordering_fields = ["display_order", "duration", "title"]
-    serializer_class = LessonWriteSerializer
+
+    def get_serializer_class(self):
+        if self.action in {"create", "update", "partial_update"}:
+            return LessonWriteSerializer
+        if self.action in {"retrieve", "list"}:
+            return LessonSerializer
+        return LessonWriteSerializer
+
+    def perform_create(self, serializer):
+        topic = serializer.validated_data["topic"]
+        previous = Lesson.objects.filter(topic=topic).aggregate(
+            order=Max("display_order")
+        )["order"]
+        serializer.save(
+            display_order=(
+                (previous if previous is not None else 0) + 1
+            )
+        )
 
     def destroy(self, request, *args, **kwargs):
         lesson = self.get_object()

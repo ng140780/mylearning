@@ -111,3 +111,46 @@ class Phase8AuthoringTests(TestCase):
         )
         self.assertEqual(validation.status_code, 200)
         self.assertFalse(validation.data["valid"])
+
+    def test_section_creation_appends_after_existing_positions(self):
+        self.client.force_authenticate(self.staff)
+        existing = CourseSection.objects.create(
+            course=self.course,
+            title="Existing",
+            display_order=5,
+        )
+        response = self.client.post(
+            "/api/courses/sections/",
+            {
+                "course": self.course.id,
+                "title": "Browser regression",
+                "description": "",
+                "display_order": 5,
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)
+        created = CourseSection.objects.get(title="Browser regression")
+        self.assertEqual(created.display_order, 6)
+        self.assertEqual(existing.display_order, 5)
+
+    def test_assignment_creation_does_not_raise_decimal_name_error(self):
+        self.client.force_authenticate(self.staff)
+        response = self.client.post(
+            "/api/activities/",
+            {
+                "title": "Browser test assignment",
+                "activity_type": "assignment",
+                "description": "",
+                "instructions": "",
+                "publication_status": "draft",
+                "maximum_marks": "10",
+                "completion_requirements": {},
+                "requirements": [],
+                "maximum_attempts": 0,
+                "allow_late_submission": False,
+                "placements": [],
+            },
+            format="json",
+        )
+        self.assertEqual(response.status_code, 201)

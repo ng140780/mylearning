@@ -109,7 +109,7 @@ if not DATABASE_URL:
 DATABASES = {
     'default': env.db_url('DATABASE_URL', default=DATABASE_URL),
 }
-DATABASES['default']['CONN_MAX_AGE'] = env.int('DB_CONN_MAX_AGE', default=60)
+DATABASES['default']['CONN_MAX_AGE'] = env.int('DB_CONN_MAX_AGE', default=0)
 DATABASES['default']['CONN_HEALTH_CHECKS'] = True
 
 CORS_ALLOWED_ORIGINS = env.list(

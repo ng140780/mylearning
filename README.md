@@ -151,7 +151,7 @@ The test suite currently covers:
 - Private file-download ownership and upload validation.
 - Frontend production build and lint validation.
 
-The Phase 6 validation baseline is 42 backend tests and 28 frontend tests.
+The Phase 6 validation baseline was 42 backend tests and 28 frontend tests.
 The frontend lint command exits successfully with three existing
 `react(set-state-in-effect)` warnings in course catalogue, overview, and lesson
 player data-loading effects.
@@ -371,6 +371,10 @@ Key API groups:
 
 The provider status endpoint reports configuration presence but never returns
 the API key.
+
+Final browser and automated validation includes 60 backend tests and 32
+frontend tests. Desktop and mobile routes were checked in-browser with no
+remaining route overflow or console/page-error failures.
 
 ## Current status
 

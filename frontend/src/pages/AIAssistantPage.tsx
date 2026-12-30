@@ -65,7 +65,7 @@ export function AIAssistantPage() {
       {error && <Card className="border-error bg-error-container p-4" role="alert">{error}</Card>}
       <Card className="flex min-h-72 flex-col gap-3 p-5">
         {conversation?.messages.map((item) => (
-          <div key={item.id} className={item.role === "user" ? "ml-auto max-w-[80%] rounded bg-primary-tint p-3" : "mr-auto max-w-[80%] rounded bg-surface-container-low p-3"}>
+          <div key={`${item.role}-${item.id}`} className={item.role === "user" ? "ml-auto max-w-[80%] rounded bg-primary-tint p-3" : "mr-auto max-w-[80%] rounded bg-surface-container-low p-3"}>
             <div className="mb-1 flex items-center gap-2"><Badge tone={item.role === "assistant" ? "primary" : "neutral"}>{item.role}</Badge>{item.role === "assistant" && Boolean(item.grounding?.grounded) && <Badge tone="success">Course-grounded</Badge>}</div>
             <p className="whitespace-pre-wrap text-body-md">{item.content}</p>
           </div>
