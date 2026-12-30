@@ -5,7 +5,7 @@ from tempfile import TemporaryDirectory
 from django.contrib.auth import get_user_model
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import TestCase
+from django.test import TestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient
 
@@ -540,6 +540,23 @@ class LearningActivityApiTests(TestCase):
         )
         self.client.force_authenticate(self.other_learner)
         self.assertEqual(self.client.get("/api/progress/").data["count"], 0)
+
+    @override_settings(
+        DEBUG=True,
+        AUTO_LOGIN=True,
+        AUTO_LOGIN_USERNAME="mylearning-owner",
+    )
+    def test_local_development_auto_login_uses_a_staff_owner(self):
+        current = self.client.get("/api/auth/me/")
+
+        self.assertEqual(current.status_code, 200)
+        self.assertTrue(current.data["authenticated"])
+        self.assertTrue(current.data["is_staff"])
+        self.assertEqual(current.data["username"], "mylearning-owner")
+
+        owner = User.objects.get(username="mylearning-owner")
+        self.assertTrue(owner.is_superuser)
+        self.assertTrue(owner.is_staff)
 
     def test_session_login_requires_credentials_and_returns_current_user(self):
         anonymous_session = self.client.get("/api/auth/me/")

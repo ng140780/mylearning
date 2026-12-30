@@ -389,6 +389,15 @@ Date: 2026-12-30
 - Mock generation is deterministic and not suitable as live LMS content.
 - Course-context import currently validates and creates canonical draft
   structures but does not publish or replace existing content automatically.
+
+## Local single-user convenience
+
+Date: 2026-12-30
+
+- Added an opt-in local-development middleware that creates and signs in a
+  staff/superuser owner account named `mylearning-owner`.
+- Automatic login is enabled only with `DEBUG=true` and `AUTO_LOGIN=true`.
+- Production middleware behavior is disabled by the `DEBUG=false` guard.
 - Django migration drift and system checks pass.
 
 ### Known limitations

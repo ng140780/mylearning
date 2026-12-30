@@ -66,6 +66,7 @@ MIDDLEWARE = [
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
     'django.contrib.auth.middleware.AuthenticationMiddleware',
+    'config.middleware.LocalDevelopmentAutoLoginMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
 ]
@@ -214,6 +215,12 @@ AI_API_BASE_URL = env('AI_API_BASE_URL', default='')
 AI_API_KEY = env('AI_API_KEY', default='')
 AI_MODEL = env('AI_MODEL', default='')
 AI_REQUEST_TIMEOUT_SECONDS = env.int('AI_REQUEST_TIMEOUT_SECONDS', default=30)
+
+# Local single-user convenience. This is deliberately ignored in production:
+# the middleware checks DEBUG and this setting can never enable auto-login
+# while DEBUG=false.
+AUTO_LOGIN = env.bool('AUTO_LOGIN', default=DEBUG)
+AUTO_LOGIN_USERNAME = env('AUTO_LOGIN_USERNAME', default='mylearning-owner')
 
 REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [

@@ -42,6 +42,12 @@ The `design/` directory is the read-only visual source for implementation. It co
 
 ## Running the application
 
+For local development, MyLearning automatically creates and logs in a staff
+owner account named `mylearning-owner`. This convenience is enabled only when
+`DEBUG=true`; production settings keep normal authentication. It is temporary
+single-user behavior and will be replaced by account selection in a future
+multi-user phase.
+
 Start PostgreSQL and configure local environment files before launching the
 frontend and backend development servers.
 

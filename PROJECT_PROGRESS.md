@@ -305,3 +305,18 @@ Phase 9 Git checkpoint: `5fec705 feat: add AI-assisted learning and content gene
 
 **Phase 9 is locally complete. Do not start another implementation phase or
 deploy the application until the user approves.**
+
+## Local single-user convenience
+
+When `DEBUG=true`, Django automatically creates and logs in a staff/superuser
+account named `mylearning-owner`. This avoids repeated login during local
+development while preserving the existing multi-user Django session model.
+Set `AUTO_LOGIN=false` or use `DEBUG=false` to disable it. Production must
+never enable automatic login.
+
+Validation:
+
+- Focused auto-login test passed.
+- Full backend suite passes 58 tests.
+- Frontend suite passes 32 tests.
+- Frontend production build passes.
