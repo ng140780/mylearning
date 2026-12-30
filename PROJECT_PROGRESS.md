@@ -2,7 +2,7 @@
 
 ## Current phase
 
-**Phase 7: Advanced features and personalisation**
+**Phase 8: Content authoring and administration**
 
 Status: **Implementation and local verification complete — awaiting approval**
 
@@ -15,6 +15,8 @@ checkpoint is recorded in the corresponding phase commit. No production
 deployment was performed. The original `design/` exports remain unchanged.
 
 Phase 7 Git checkpoint: `feat: add personalised learning tools and analytics`
+
+Phase 8 Git checkpoint: `feat: add content authoring and administration`
 
 ## Development phases
 
@@ -59,6 +61,11 @@ Phase 7 Git checkpoint: `feat: add personalised learning tools and analytics`
    - Add learner notes, bookmarks, schedules and personal data export.
    - Add global search across public and personal learning content.
    - Improve resource discovery and learner analytics.
+
+9. **Phase 8 — Content authoring and administration**
+   - Add staff-only unified administration.
+   - Add course, curriculum, lesson and activity authoring.
+   - Add validation, publication, archival, duplication and reuse checks.
 
 ## Completed tasks
 
@@ -205,10 +212,21 @@ Phase 7 Git checkpoint: `feat: add personalised learning tools and analytics`
   and frontend suite passes 31 tests.
 - Frontend TypeScript production build passes; lint exits successfully with
   existing effect warnings plus one new searchable-effect warning.
+- Added staff-only authoring APIs and React administration screens for courses,
+  curriculum, lessons and activities.
+- Added publish/archive/duplicate and content validation actions for reusable
+  courses and learning activities.
+- Added curriculum section/topic/lesson CRUD and reorder/move operations.
+- Added reuse-reference reporting and deletion protection for referenced
+  courses, lessons and activities.
+- Full Phase 8 validation: 52 Django tests and 31 frontend tests pass.
+- Frontend production build passes and Django migration/system checks pass.
+- Browser smoke checks render the staff administration route with permission
+  gating and no guest route errors or horizontal overflow.
 
 ## Pending tasks
 
-- Review Phase 7 and approve any future work explicitly.
+- Review Phase 8 and approve any future work explicitly.
 - Production still requires real secret management, PostgreSQL, DNS/TLS,
   service permissions, backups/restore drills, monitoring, and an operator
   review of the deployment examples.
@@ -261,12 +279,12 @@ Phase 7 Git checkpoint: `feat: add personalised learning tools and analytics`
 
 ## Next steps
 
-1. Review the Phase 7 implementation, tests, and personalisation limitations.
+1. Review the Phase 8 implementation, tests, and authoring limitations.
 2. Wait for explicit approval before starting another development phase.
 3. If deployment is separately approved, validate the documented procedure on
    a non-production Linux environment before any live release.
 
 ## Approval checkpoint
 
-**Phase 7 is locally complete. Do not start another implementation phase or
+**Phase 8 is locally complete. Do not start another implementation phase or
 deploy the application until the user approves.**

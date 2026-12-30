@@ -29,6 +29,7 @@ urlpatterns = [
     path('api/progress/', include('activities.progress_urls')),
     path('api/auth/', include('activities.auth_urls')),
     path('api/personal/', include('personal.urls')),
+    path('api/authoring/', include('authoring.urls')),
 ]
 
 if settings.DEBUG:

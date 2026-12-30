@@ -414,6 +414,25 @@ probes, permissions, and logs on a non-production Linux environment before a
 live release. No production host or monitoring system is configured by this
 repository.
 
+## Phase 8 authoring workflow
+
+- Staff authoring uses the existing course, pathway, programme and activity
+  domain apps. Do not add a second administration-only copy of those records.
+- Every authoring mutation must still pass Django serializer/model validation
+  and `IsAdminUser` or the existing staff-write permission. Frontend
+  `StaffOnly` rendering is not an authorization boundary.
+- Publishing actions call explicit validation before changing publication
+  status. Return structured issue lists instead of replacing the data with
+  generic errors.
+- Section/topic/lesson reorder and move operations use explicit actions and
+  database transactions to avoid transient ordering constraint failures.
+- Before deleting reusable content, inspect pathway, programme, activity,
+  learner-progress and submission references. Prefer draft or archived status
+  when referenced content may have historical learner records.
+- The React curriculum editor works with structured lesson JSON blocks. JSON
+  parsing failures must remain visible to the administrator and must not
+  silently overwrite saved content.
+
 ## Phase 7 personalisation workflow
 
 - Keep `LessonNote`, `Bookmark`, and `LearningScheduleItem` in the

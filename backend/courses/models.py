@@ -94,6 +94,7 @@ class Course(models.Model):
     class PublicationStatus(models.TextChoices):
         DRAFT = "draft", "Draft"
         PUBLISHED = "published", "Published"
+        ARCHIVED = "archived", "Archived"
 
     title = models.CharField(max_length=180)
     slug = models.SlugField(max_length=180, unique=True)
@@ -224,6 +225,7 @@ class Lesson(models.Model):
     class PublicationStatus(models.TextChoices):
         DRAFT = "draft", "Draft"
         PUBLISHED = "published", "Published"
+        ARCHIVED = "archived", "Archived"
 
     topic = models.ForeignKey(CourseTopic, related_name="lessons", on_delete=models.CASCADE)
     title = models.CharField(max_length=180)

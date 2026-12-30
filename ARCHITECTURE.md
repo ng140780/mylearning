@@ -393,3 +393,22 @@ Global search combines published public domain records with authenticated
 learner notes. Search never crosses learner boundaries. React routes use
 `/notes`, `/planner`, `/search`, the personalised `/dashboard`, and
 `/analytics` for these capabilities.
+
+## Phase 8 authoring implementation
+
+The existing `courses`, `pathways`, `programmes`, and `activities` apps remain
+authoritative for reusable content. Phase 8 adds staff mutations and
+administration aggregation rather than introducing a second copy of that data.
+
+- Courses and their section/topic/lesson hierarchy are staff-mutable through
+  DRF viewsets. Move and reorder actions update relationship positions while
+  preserving canonical records.
+- Course and activity actions provide publish, archive, duplicate, validation,
+  and reuse-reference views.
+- The `authoring` app provides a staff-only dashboard that aggregates counts,
+  publication states, recent edits and attention findings.
+- React administration routes use `StaffOnly` so the UI and API both require
+  an authenticated staff user.
+- Deletion is guarded where learner progress or reusable relationships exist.
+  Archived and draft states preserve canonical data instead of silently
+  deleting learner-facing history.

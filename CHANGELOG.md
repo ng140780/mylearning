@@ -332,3 +332,39 @@ Date: 2026-12-30
 - Personal records remain owned by Django's authenticated learner.
 - No deployment or additional learning domain phase was started.
 - Original Stitch exports remain unchanged.
+
+## Phase 8 — Content authoring and administration
+
+Date: 2026-12-30
+
+### Added
+
+- Added staff-only course CRUD, course publication/archive/duplication,
+  curriculum validation and reuse-reference APIs.
+- Added staff-mutable section, topic, lesson and learning-resource viewsets.
+- Added section/topic/lesson reorder and move actions.
+- Added staff-only activity publish/archive/duplicate/validation/reference
+  actions and submission deletion protection.
+- Added the `authoring` administration dashboard API.
+- Added React administration routes for the dashboard, course management,
+  course curriculum editor and learning activity management.
+- Added structured lesson JSON editing, course metadata editing, publish
+  validation messages, reuse reference summaries and archive controls.
+
+### Verification
+
+- Full Django suite: 52 tests pass.
+- Frontend suite: 31 tests pass.
+- Frontend production build passes.
+- Frontend lint passes with existing React effect-state warnings.
+- Django migration drift and system checks pass.
+
+### Known limitations
+
+- The rich lesson editor uses validated structured JSON blocks; it is not yet
+  a full drag-and-drop rich-text WYSIWYG editor.
+- Pathway and programme authoring remains available through their existing
+  dedicated screens rather than duplicated controls in the dashboard.
+- Activity question and assessment component management remains through the
+  existing activity APIs/admin; the unified activity page provides creation,
+  publication, archive and duplication controls.

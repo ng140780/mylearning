@@ -21,6 +21,10 @@ import { NotesPage } from "./pages/NotesPage";
 import { PlannerPage } from "./pages/PlannerPage";
 import { GlobalSearchPage } from "./pages/GlobalSearchPage";
 import { LearnerAnalyticsPage } from "./pages/LearnerAnalyticsPage";
+import { AdminDashboardPage } from "./pages/AdminDashboardPage";
+import { AdminCoursesPage } from "./pages/AdminCoursesPage";
+import { AdminCourseEditorPage } from "./pages/AdminCourseEditorPage";
+import { AdminActivitiesPage } from "./pages/AdminActivitiesPage";
 
 /** Keep routed domain pages inside the same responsive Stitch application shell. */
 function App() {
@@ -63,6 +67,13 @@ function App() {
           element={<LearnerAnalyticsPage />}
         />
         <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/admin" element={<AdminDashboardPage />} />
+        <Route path="/admin/courses" element={<AdminCoursesPage />} />
+        <Route
+          path="/admin/courses/:courseSlug"
+          element={<AdminCourseEditorPage />}
+        />
+        <Route path="/admin/activities" element={<AdminActivitiesPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

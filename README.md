@@ -105,6 +105,10 @@ The React application currently exposes routes such as:
 - `/notes`
 - `/planner`
 - `/search`
+- `/admin`
+- `/admin/courses`
+- `/admin/courses/:courseSlug`
+- `/admin/activities`
 - `/lessons/:lessonId`
 - `/quizzes/:quizId`
 - `/assignments/:assignmentId`
@@ -303,9 +307,32 @@ progress references.
 The Phase 7 test baseline is 48 backend tests and 31 frontend tests. Frontend
 lint exits successfully with React effect-state warnings.
 
+## Phase 8 content authoring
+
+Staff users can open `/admin` for the content administration dashboard,
+`/admin/courses` for course management and
+`/admin/courses/:courseSlug` for curriculum editing. `/admin/activities`
+provides activity creation, publication, archival and duplication controls.
+
+Staff course and activity authoring uses:
+
+- `POST|PATCH|DELETE /api/courses/{slug}/`
+- `POST /api/courses/{slug}/publish|archive|duplicate/`
+- `GET /api/courses/{slug}/validate_content|references/`
+- `POST|PATCH|DELETE /api/courses/sections|topics|lessons/`
+- `POST /api/courses/sections/reorder/`
+- `POST /api/courses/topics/reorder/`
+- `POST /api/courses/lessons/reorder/`
+- `POST /api/activities/{slug}/publish|archive|duplicate/`
+- `GET /api/activities/{slug}/validate_content|references/`
+- `GET /api/authoring/dashboard/`
+
+The full Phase 8 validation baseline is 52 backend tests and 31 frontend
+tests. The frontend lint command succeeds with React effect-state warnings.
+
 ## Current status
 
-**Phase 7 — Personalisation and advanced features: implementation and local
+**Phase 8 — Content authoring and administration: implementation and local
 validation complete; awaiting approval before any further phase.**
 
 No production deployment has been performed. Review

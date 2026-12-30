@@ -1,5 +1,6 @@
 import random
 from decimal import Decimal
+from django.utils.text import slugify
 
 from django.core.exceptions import ValidationError as DjangoValidationError
 from django.db import IntegrityError, transaction
@@ -68,6 +69,47 @@ def available_activity_or_404(slug, activity_type=None):
     return activity
 
 
+def validate_activity(activity):
+    issues = []
+    if not activity.title.strip():
+        issues.append("Activity title is required.")
+    if not activity.instructions.strip() and activity.activity_type in {
+        LearningActivity.ActivityType.ASSIGNMENT,
+        LearningActivity.ActivityType.PROJECT,
+        LearningActivity.ActivityType.ASSESSMENT,
+    }:
+        issues.append("Activity instructions are required.")
+    if activity.activity_type == LearningActivity.ActivityType.QUIZ:
+        quiz = getattr(activity, "quiz_configuration", None)
+        if quiz is None:
+            issues.append("Missing quiz configuration.")
+        elif not quiz.questions.exists():
+            issues.append("Quiz needs at least one question.")
+        else:
+            for question in quiz.questions.all():
+                if not question.prompt.strip():
+                    issues.append("A quiz question has no prompt.")
+                if question.question_type in {
+                    QuizQuestion.QuestionType.MULTIPLE_CHOICE,
+                    QuizQuestion.QuestionType.TRUE_FALSE,
+                } and not question.correct_answer:
+                    issues.append(
+                        f"Question '{question.prompt[:30]}' has no correct answer."
+                    )
+    if activity.activity_type == LearningActivity.ActivityType.ASSESSMENT:
+        assessment = getattr(activity, "assessment", None)
+        if assessment is None:
+            issues.append("Missing assessment configuration.")
+        elif not assessment.components.exists():
+            issues.append("Assessment needs at least one component.")
+        elif sum(
+            (component.weight_percent for component in assessment.components.all()),
+            Decimal("0"),
+        ) != Decimal("100"):
+            issues.append("Assessment component weights must total 100%.")
+    return issues
+
+
 def available_activities(queryset):
     now = timezone.now()
     return queryset.filter(
@@ -81,6 +123,19 @@ class LearningActivityViewSet(viewsets.ModelViewSet):
     lookup_field = "slug"
     search_fields = ["title", "description", "instructions"]
     ordering_fields = ["title", "activity_type", "created_at", "due_at"]
+
+    def destroy(self, request, *args, **kwargs):
+        activity = self.get_object()
+        submission_count = activity.submissions.count()
+        if submission_count:
+            return Response(
+                {
+                    "detail": "This activity has learner submissions.",
+                    "submissions": submission_count,
+                },
+                status=status.HTTP_409_CONFLICT,
+            )
+        return super().destroy(request, *args, **kwargs)
 
     def get_queryset(self):
         queryset = LearningActivity.objects.annotate(
@@ -105,6 +160,139 @@ class LearningActivityViewSet(viewsets.ModelViewSet):
         if self.action in {"create", "update", "partial_update"}:
             return LearningActivityWriteSerializer
         return LearningActivityDetailSerializer
+
+    @action(detail=True, methods=["post"])
+    def publish(self, request, slug=None):
+        activity = self.get_object()
+        issues = validate_activity(activity)
+        if issues:
+            return Response(
+                {
+                    "detail": "Resolve validation issues before publishing.",
+                    "issues": issues,
+                },
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        activity.publication_status = LearningActivity.PublicationStatus.PUBLISHED
+        activity.save(update_fields=["publication_status", "updated_at"])
+        return Response(LearningActivityDetailSerializer(
+            activity, context=self.get_serializer_context()
+        ).data)
+
+    @action(detail=True, methods=["post"])
+    def archive(self, request, slug=None):
+        activity = self.get_object()
+        activity.publication_status = LearningActivity.PublicationStatus.ARCHIVED
+        activity.save(update_fields=["publication_status", "updated_at"])
+        return Response(LearningActivityDetailSerializer(
+            activity, context=self.get_serializer_context()
+        ).data)
+
+    @action(detail=True, methods=["get"])
+    def validate_content(self, request, slug=None):
+        activity = self.get_object()
+        issues = validate_activity(activity)
+        return Response({"valid": not issues, "issues": issues})
+
+    @action(detail=True, methods=["get"])
+    def references(self, request, slug=None):
+        activity = self.get_object()
+        return Response(
+            {
+                "placements": [
+                    {
+                        "id": placement.id,
+                        "course_id": placement.course_id,
+                        "lesson_id": placement.lesson_id,
+                        "programme_node_id": placement.programme_node_id,
+                    }
+                    for placement in activity.placements.all()
+                ],
+                "submissions": activity.submissions.count(),
+                "assessment_components": activity.assessment_components.count(),
+            }
+        )
+
+    @action(detail=True, methods=["post"])
+    def duplicate(self, request, slug=None):
+        source = self.get_object()
+        base_slug = f"{source.slug}-copy"
+        duplicate_slug = base_slug
+        counter = 2
+        while LearningActivity.objects.filter(slug=duplicate_slug).exists():
+            duplicate_slug = f"{base_slug}-{counter}"
+            counter += 1
+        with transaction.atomic():
+            duplicate_activity = LearningActivity.objects.create(
+                title=f"{source.title} (Copy)",
+                slug=duplicate_slug,
+                description=source.description,
+                instructions=source.instructions,
+                activity_type=source.activity_type,
+                publication_status=LearningActivity.PublicationStatus.DRAFT,
+                available_from=source.available_from,
+                available_until=source.available_until,
+                due_at=source.due_at,
+                completion_requirements=source.completion_requirements,
+                requirements=source.requirements,
+                maximum_attempts=source.maximum_attempts,
+                allow_late_submission=source.allow_late_submission,
+                maximum_marks=source.maximum_marks,
+            )
+            for placement in source.placements.all():
+                ActivityPlacement.objects.create(
+                    activity=duplicate_activity,
+                    course=placement.course,
+                    lesson=placement.lesson,
+                    programme_node=placement.programme_node,
+                    display_order=placement.display_order,
+                    required=placement.required,
+                    weight_percent=placement.weight_percent,
+                )
+            if source.activity_type == LearningActivity.ActivityType.QUIZ:
+                source_quiz = getattr(source, "quiz_configuration", None)
+                if source_quiz:
+                    quiz = QuizConfiguration.objects.create(
+                        activity=duplicate_activity,
+                        pass_mark=source_quiz.pass_mark,
+                        randomize_question_order=source_quiz.randomize_question_order,
+                        randomize_answer_options=source_quiz.randomize_answer_options,
+                    )
+                    for question in source_quiz.questions.all():
+                        QuizQuestion.objects.create(
+                            quiz=quiz,
+                            prompt=question.prompt,
+                            question_type=question.question_type,
+                            answer_options=question.answer_options,
+                            correct_answer=question.correct_answer,
+                            explanation=question.explanation,
+                            marks=question.marks,
+                            display_order=question.display_order,
+                        )
+            elif source.activity_type == LearningActivity.ActivityType.ASSESSMENT:
+                source_assessment = getattr(source, "assessment", None)
+                if source_assessment:
+                    assessment = Assessment.objects.create(
+                        activity=duplicate_activity,
+                        maximum_marks=source_assessment.maximum_marks,
+                        pass_mark=source_assessment.pass_mark,
+                    )
+                    for component in source_assessment.components.all():
+                        AssessmentComponent.objects.create(
+                            assessment=assessment,
+                            activity=component.activity,
+                            weight_percent=component.weight_percent,
+                            maximum_marks=component.maximum_marks,
+                            required=component.required,
+                            display_order=component.display_order,
+                        )
+        return Response(
+            LearningActivityDetailSerializer(
+                duplicate_activity,
+                context=self.get_serializer_context(),
+            ).data,
+            status=status.HTTP_201_CREATED,
+        )
 
     @action(detail=True, methods=["get", "post"], permission_classes=[IsAdminUser])
     def questions(self, request, slug=None):

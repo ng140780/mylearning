@@ -213,3 +213,158 @@ class CourseDetailSerializer(serializers.ModelSerializer):
 
     def get_activities(self, obj):
         return visible_activity_placements(obj, self.context)
+
+
+class CourseWriteSerializer(serializers.ModelSerializer):
+    """Staff authoring representation for the complete course metadata."""
+
+    class Meta:
+        model = Course
+        fields = [
+            "id",
+            "title",
+            "slug",
+            "description",
+            "short_description",
+            "thumbnail",
+            "difficulty",
+            "learning_objectives",
+            "estimated_duration",
+            "publication_status",
+        ]
+        read_only_fields = ["id"]
+
+    def validate_title(self, value):
+        if not value.strip():
+            raise serializers.ValidationError("Title is required.")
+        return value.strip()
+
+    def validate_learning_objectives(self, value):
+        if not isinstance(value, list):
+            raise serializers.ValidationError("Learning objectives must be a list.")
+        if any(not isinstance(item, str) or not item.strip() for item in value):
+            raise serializers.ValidationError(
+                "Each learning objective must be a non-empty string."
+            )
+        return value
+
+    def validate_estimated_duration(self, value):
+        if value <= 0:
+            raise serializers.ValidationError(
+                "Estimated duration must be greater than zero."
+            )
+        return value
+
+
+class CourseSectionWriteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CourseSection
+        fields = ["id", "course", "title", "description", "display_order"]
+        read_only_fields = ["id"]
+
+    def validate_title(self, value):
+        if not value.strip():
+            raise serializers.ValidationError("Section title is required.")
+        return value.strip()
+
+
+class CourseTopicWriteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = CourseTopic
+        fields = ["id", "section", "title", "description", "display_order"]
+        read_only_fields = ["id"]
+
+    def validate_title(self, value):
+        if not value.strip():
+            raise serializers.ValidationError("Topic title is required.")
+        return value.strip()
+
+
+class LessonWriteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = Lesson
+        fields = [
+            "id",
+            "topic",
+            "title",
+            "slug",
+            "description",
+            "lesson_type",
+            "content",
+            "video_url",
+            "duration",
+            "display_order",
+            "publication_status",
+        ]
+        read_only_fields = ["id"]
+
+    def validate_title(self, value):
+        if not value.strip():
+            raise serializers.ValidationError("Lesson title is required.")
+        return value.strip()
+
+    def validate_content(self, value):
+        if not isinstance(value, list):
+            raise serializers.ValidationError("Lesson content must be a list.")
+        allowed_types = {"heading", "paragraph", "list", "code", "image", "link"}
+        for block in value:
+            if not isinstance(block, dict) or block.get("type") not in allowed_types:
+                raise serializers.ValidationError(
+                    "Lesson content contains an unsupported block type."
+                )
+        return value
+
+
+class LearningResourceWriteSerializer(serializers.ModelSerializer):
+    class Meta:
+        model = LearningResource
+        fields = [
+            "id",
+            "title",
+            "description",
+            "resource_type",
+            "file",
+            "external_url",
+            "metadata",
+            "category",
+            "tags",
+            "content_type",
+            "object_id",
+        ]
+        read_only_fields = ["id"]
+
+    def validate_title(self, value):
+        if not value.strip():
+            raise serializers.ValidationError("Resource title is required.")
+        return value.strip()
+
+    def validate(self, attrs):
+        file_value = attrs.get("file", getattr(self.instance, "file", None))
+        external_url = attrs.get(
+            "external_url",
+            getattr(self.instance, "external_url", ""),
+        )
+        if not file_value and not external_url:
+            raise serializers.ValidationError(
+                {"external_url": "Provide an uploaded file or external URL."}
+            )
+        tags = attrs.get("tags", getattr(self.instance, "tags", []))
+        if not isinstance(tags, list) or not all(
+            isinstance(tag, str) and tag.strip() for tag in tags
+        ):
+            raise serializers.ValidationError(
+                {"tags": "Tags must be a list of non-empty strings."}
+            )
+        content_type = attrs.get(
+            "content_type",
+            getattr(self.instance, "content_type", None),
+        )
+        object_id = attrs.get(
+            "object_id",
+            getattr(self.instance, "object_id", None),
+        )
+        if (content_type is None) != (object_id is None):
+            raise serializers.ValidationError(
+                {"object_id": "Resource attachments require both content type and object ID."}
+            )
+        return attrs

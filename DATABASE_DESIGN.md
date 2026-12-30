@@ -558,3 +558,25 @@ to the same educational object without duplicating it.
 `LearningResource` also stores a category and JSON tag list for discovery.
 Categories and tags are metadata only; they do not create duplicate resources
 or change existing public-file validation.
+
+## Phase 8 authoring and reuse protection
+
+Phase 8 does not add duplicate canonical content tables. Course, section,
+topic, lesson, resource, activity, pathway and programme rows remain in their
+existing apps. Archival is represented with existing publication-status
+choices where supported; the course and lesson models now include an archived
+choice.
+
+Duplication actions create a new draft row and copy the source curriculum or
+activity structure. They do not copy learner progress, quiz attempts,
+submissions or personal schedules. Course duplication copies the curriculum
+hierarchy and draft lesson status. Activity duplication copies activity
+configuration and placement structure without copying learner submissions.
+
+Deletion protection is application-level:
+
+- Courses used by pathways, programme nodes or activity placements cannot be
+  deleted through the authoring API.
+- Lessons with progress or activity placements cannot be deleted.
+- Topics and sections containing lessons with progress cannot be deleted.
+- Activities with learner submissions cannot be deleted.

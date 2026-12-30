@@ -1,4 +1,5 @@
 import { NavLink } from "react-router-dom";
+import { useCurrentSession } from "../hooks/useCurrentSession";
 
 interface SidebarProps {
   isCollapsed: boolean;
@@ -18,6 +19,7 @@ const mainNavigation = [
   { to: "/planner", label: "Learning Planner", icon: "calendar_month" },
   { to: "/search", label: "Search", icon: "search" },
   { to: "/analytics", label: "Progress & Analytics", icon: "insights" },
+  { to: "/admin", label: "Administration", icon: "admin_panel_settings", staffOnly: true },
 ];
 
 export function Sidebar({
@@ -26,6 +28,7 @@ export function Sidebar({
   onCollapse,
   onNavigate,
 }: SidebarProps) {
+  const { session } = useCurrentSession();
   return (
     <aside
       id="app-sidebar"
@@ -72,7 +75,9 @@ export function Sidebar({
         </div>
 
         <nav aria-label="Main navigation" className="flex flex-col gap-1 p-3">
-          {mainNavigation.map((item) => (
+          {mainNavigation
+            .filter((item) => !("staffOnly" in item) || session?.is_staff)
+            .map((item) => (
             <NavLink
               key={item.to}
               to={item.to}

@@ -55,6 +55,7 @@ INSTALLED_APPS = [
     'programmes',
     'activities',
     'personal',
+    'authoring',
 ]
 
 MIDDLEWARE = [
