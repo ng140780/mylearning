@@ -412,3 +412,26 @@ administration aggregation rather than introducing a second copy of that data.
 - Deletion is guarded where learner progress or reusable relationships exist.
   Archived and draft states preserve canonical data instead of silently
   deleting learner-facing history.
+
+## Phase 9 AI integration
+
+The `ai` Django app provides an optional provider boundary. It owns prompt
+templates, generation requests, generated drafts, assistant conversations and
+provider metadata. Credentials are read only from Django environment variables
+and are never serialized or sent to the React application.
+
+- `DisabledProvider` keeps AI unavailable without affecting the LMS.
+- `MockProvider` provides deterministic mocked responses for tests and local
+  demonstrations.
+- `OpenAICompatibleProvider` calls an OpenAI-style `/chat/completions`
+  endpoint configured by `AI_API_BASE_URL`, `AI_API_KEY`, `AI_MODEL`, and a
+  timeout. Additional hosted or local providers can be adapters rather than
+  changes to core LMS code.
+- Generation requests retrieve course, lesson, pathway or programme context
+  through read-only Django queries.
+- Generated drafts remain draft records until staff preview, edit, validation,
+  approval and explicit import.
+- Import creates canonical draft content or reuses an existing matching course
+  instead of duplicating it.
+- Assistant responses include course-grounded metadata for lesson conversations
+  and explicitly mark unavailable providers or general-knowledge context.

@@ -2,7 +2,7 @@
 
 ## Current phase
 
-**Phase 8: Content authoring and administration**
+**Phase 9: AI-assisted learning and content generation**
 
 Status: **Implementation and local verification complete — awaiting approval**
 
@@ -17,6 +17,8 @@ deployment was performed. The original `design/` exports remain unchanged.
 Phase 7 Git checkpoint: `feat: add personalised learning tools and analytics`
 
 Phase 8 Git checkpoint: `feat: add content authoring and administration`
+
+Phase 9 Git checkpoint: `5fec705 feat: add AI-assisted learning and content generation`
 
 ## Development phases
 
@@ -66,6 +68,11 @@ Phase 8 Git checkpoint: `feat: add content authoring and administration`
    - Add staff-only unified administration.
    - Add course, curriculum, lesson and activity authoring.
    - Add validation, publication, archival, duplication and reuse checks.
+
+10. **Phase 9 — AI-assisted learning and content generation**
+   - Add provider-independent AI adapters.
+   - Add draft generation, review and explicit import.
+   - Add an optional course-aware learning assistant.
 
 ## Completed tasks
 
@@ -223,10 +230,17 @@ Phase 8 Git checkpoint: `feat: add content authoring and administration`
 - Frontend production build passes and Django migration/system checks pass.
 - Browser smoke checks render the staff administration route with permission
   gating and no guest route errors or horizontal overflow.
+- Added the optional `ai` app with disabled, mock and OpenAI-compatible
+  provider adapters. Credentials remain environment-only.
+- Added staff generation requests, prompt templates, draft preview/edit,
+  approval/rejection and explicit import workflows.
+- Added learner-owned AI conversations with lesson/course grounding metadata
+  and safe unavailable-provider responses.
+- Full Phase 9 validation: 57 Django tests and 32 frontend tests pass.
 
 ## Pending tasks
 
-- Review Phase 8 and approve any future work explicitly.
+- Review Phase 9 and approve any future work explicitly.
 - Production still requires real secret management, PostgreSQL, DNS/TLS,
   service permissions, backups/restore drills, monitoring, and an operator
   review of the deployment examples.
@@ -276,15 +290,18 @@ Phase 8 Git checkpoint: `feat: add content authoring and administration`
   personalisation behavior is included.
 - Global search currently performs database ILIKE-style text queries and is
   not backed by a search engine or relevance ranking index.
+- AI defaults to disabled. No live hosted provider was tested; the
+  OpenAI-compatible adapter only implements chat/completions JSON responses.
+  Generated content is draft-only until staff approval and explicit import.
 
 ## Next steps
 
-1. Review the Phase 8 implementation, tests, and authoring limitations.
+1. Review the Phase 9 implementation, tests, and AI limitations.
 2. Wait for explicit approval before starting another development phase.
 3. If deployment is separately approved, validate the documented procedure on
    a non-production Linux environment before any live release.
 
 ## Approval checkpoint
 
-**Phase 8 is locally complete. Do not start another implementation phase or
+**Phase 9 is locally complete. Do not start another implementation phase or
 deploy the application until the user approves.**

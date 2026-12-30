@@ -434,6 +434,7 @@ describe("MyLearning application routes and shell", () => {
     ["/notes", "Notes"],
     ["/planner", "Learning planner"],
     ["/search", "Global search"],
+    ["/assistant", "AI learning assistant"],
     ["/courses", "Course catalogue"],
     [
       "/courses/introduction-to-web-development",

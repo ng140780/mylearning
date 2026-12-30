@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     'activities',
     'personal',
     'authoring',
+    'ai',
 ]
 
 MIDDLEWARE = [
@@ -205,6 +206,14 @@ X_FRAME_OPTIONS = 'DENY'
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field
 
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
+
+# AI is optional. Provider credentials and endpoint configuration belong only
+# in environment variables; Django never stores or returns API keys.
+AI_PROVIDER = env('AI_PROVIDER', default='disabled')
+AI_API_BASE_URL = env('AI_API_BASE_URL', default='')
+AI_API_KEY = env('AI_API_KEY', default='')
+AI_MODEL = env('AI_MODEL', default='')
+AI_REQUEST_TIMEOUT_SECONDS = env.int('AI_REQUEST_TIMEOUT_SECONDS', default=30)
 
 REST_FRAMEWORK = {
     'DEFAULT_PERMISSION_CLASSES': [

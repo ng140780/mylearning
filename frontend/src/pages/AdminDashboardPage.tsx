@@ -75,6 +75,7 @@ function AdminDashboardContent() {
                 <Link className="rounded border border-outline-variant px-4 py-3 font-semibold hover:border-primary" to="/pathways">Learning pathways</Link>
                 <Link className="rounded border border-outline-variant px-4 py-3 font-semibold hover:border-primary" to="/programmes">Academic programmes</Link>
                 <Link className="rounded border border-outline-variant px-4 py-3 font-semibold hover:border-primary" to="/admin/activities">Quizzes & activities</Link>
+                <Link className="rounded border border-outline-variant px-4 py-3 font-semibold hover:border-primary" to="/admin/ai">AI content generation</Link>
               </div>
             </Card>
             <Card className="p-5">

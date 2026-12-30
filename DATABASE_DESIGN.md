@@ -561,6 +561,31 @@ or change existing public-file validation.
 
 ## Phase 8 authoring and reuse protection
 
+Course and activity duplication create new draft records and copy editable
+structure without copying learner progress or submissions. Published content
+uses existing canonical models and publication statuses. Deletion of reused
+courses, lessons, topics or submitted activities is guarded at the API layer.
+
+## Phase 9 AI schema
+
+`PromptTemplate` stores reusable staff instructions and purpose names.
+
+`AIGenerationRequest` belongs to the staff requester and stores purpose,
+instructions, source context, provider/model metadata, status and safe error
+text. Provider credentials are not fields.
+
+`AIGeneratedDraft` belongs to one generation request and stores original
+provider JSON plus editable JSON, validation issues, approval status and
+optional import target/ID. It never changes canonical LMS publication status
+by itself.
+
+`AIConversation` belongs to a learner and optionally references a lesson.
+`AIConversationMessage` stores role, content, grounding metadata and provider
+metadata. Message references remain learner-owned and do not modify canonical
+lesson or course records.
+
+## Phase 8 authoring and reuse protection
+
 Phase 8 does not add duplicate canonical content tables. Course, section,
 topic, lesson, resource, activity, pathway and programme rows remain in their
 existing apps. Archival is represented with existing publication-status

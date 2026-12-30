@@ -414,6 +414,26 @@ probes, permissions, and logs on a non-production Linux environment before a
 live release. No production host or monitoring system is configured by this
 repository.
 
+## Phase 9 AI integration workflow
+
+- AI remains disabled unless `AI_PROVIDER` and provider-specific environment
+  variables are configured. Core LMS functionality must not call or depend on
+  an AI provider.
+- Use `ai.providers.get_ai_adapter()` instead of provider SDK code in domain
+  views. Credentials stay in Django settings and must never be serialized.
+- Add provider adapters by implementing `generate(prompt, context)` and
+  raising `AIProviderError` for unavailable, timed-out, rate-limited or invalid
+  provider responses.
+- Generation requests retrieve context with read-only course/lesson/pathway/
+  programme queries. Never put credentials or private learner records in the
+  provider prompt.
+- Generated drafts are staff-owned review records. Preview, edit, validate,
+  approve and reject actions do not publish LMS content. Import is an explicit
+  staff action that creates or reuses canonical draft content.
+- Assistant conversations remain learner-owned. Include source/grounding
+  metadata and clearly distinguish unavailable provider responses from
+  course-grounded or general-knowledge answers.
+
 ## Phase 8 authoring workflow
 
 - Staff authoring uses the existing course, pathway, programme and activity

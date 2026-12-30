@@ -357,6 +357,38 @@ Date: 2026-12-30
 - Frontend suite: 31 tests pass.
 - Frontend production build passes.
 - Frontend lint passes with existing React effect-state warnings.
+
+## Phase 9 — AI-assisted learning and content generation
+
+Date: 2026-12-30
+
+### Added
+
+- Added a provider-independent `ai` Django app with disabled, mock and
+  OpenAI-compatible adapters.
+- Added environment-only provider configuration and safe provider status data.
+- Added staff prompt templates, generation requests, generated drafts,
+  validation, editing, approval/rejection and explicit import.
+- Added learner-owned AI conversations with lesson/course grounding metadata
+  and unavailable-provider handling.
+- Added React AI provider/draft administration and learning assistant screens.
+
+### Verification
+
+- Full Django suite: 57 tests pass.
+- Frontend suite: 32 tests pass.
+- Frontend production build passes.
+- Django migration drift and system checks pass.
+- Frontend lint passes with existing React effect-state warnings.
+
+### Known limitations
+
+- The built-in hosted adapter uses the OpenAI-compatible chat-completions
+  request shape; provider-specific tools, streaming and function calls are not
+  implemented.
+- Mock generation is deterministic and not suitable as live LMS content.
+- Course-context import currently validates and creates canonical draft
+  structures but does not publish or replace existing content automatically.
 - Django migration drift and system checks pass.
 
 ### Known limitations

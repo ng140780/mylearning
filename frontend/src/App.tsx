@@ -25,6 +25,8 @@ import { AdminDashboardPage } from "./pages/AdminDashboardPage";
 import { AdminCoursesPage } from "./pages/AdminCoursesPage";
 import { AdminCourseEditorPage } from "./pages/AdminCourseEditorPage";
 import { AdminActivitiesPage } from "./pages/AdminActivitiesPage";
+import { AdminAIPage } from "./pages/AdminAIPage";
+import { AIAssistantPage } from "./pages/AIAssistantPage";
 
 /** Keep routed domain pages inside the same responsive Stitch application shell. */
 function App() {
@@ -74,6 +76,8 @@ function App() {
           element={<AdminCourseEditorPage />}
         />
         <Route path="/admin/activities" element={<AdminActivitiesPage />} />
+        <Route path="/admin/ai" element={<AdminAIPage />} />
+        <Route path="/assistant" element={<AIAssistantPage />} />
         <Route path="*" element={<NotFoundPage />} />
       </Route>
     </Routes>

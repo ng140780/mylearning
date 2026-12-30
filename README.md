@@ -330,10 +330,46 @@ Staff course and activity authoring uses:
 The full Phase 8 validation baseline is 52 backend tests and 31 frontend
 tests. The frontend lint command succeeds with React effect-state warnings.
 
+## Phase 9 AI-assisted learning
+
+AI is optional and disabled by default. Supported provider values are:
+
+- `disabled`: no provider connection.
+- `mock`: deterministic non-network responses for tests and demonstrations.
+- `openai-compatible`: POST `/chat/completions` to a compatible local or hosted API.
+
+Configure only through Django environment variables:
+
+```text
+AI_PROVIDER=disabled
+AI_API_BASE_URL=
+AI_API_KEY=
+AI_MODEL=
+AI_REQUEST_TIMEOUT_SECONDS=30
+```
+
+Staff routes and APIs provide prompt templates, draft generation, preview,
+editing, approval/rejection and explicit import. Learners can use
+`/assistant`; conversations remain learner-owned and course context is
+identified as grounded or general knowledge.
+
+Key API groups:
+
+- `GET|POST|PATCH|DELETE /api/ai/templates/`
+- `GET|POST /api/ai/requests/`
+- `POST /api/ai/requests/generate/`
+- `GET|PATCH|POST /api/ai/drafts/`
+- `POST /api/ai/drafts/{id}/preview|approve|reject|import_content/`
+- `GET|POST /api/ai/conversations/`
+- `POST /api/ai/conversations/{id}/message/`
+
+The provider status endpoint reports configuration presence but never returns
+the API key.
+
 ## Current status
 
-**Phase 8 — Content authoring and administration: implementation and local
-validation complete; awaiting approval before any further phase.**
+**Phase 9 — AI-assisted learning and content generation: implementation and
+local validation complete; awaiting approval before any further phase.**
 
 No production deployment has been performed. Review
 [DEPLOYMENT.md](./DEPLOYMENT.md) and its checklist; host-specific TLS, database,

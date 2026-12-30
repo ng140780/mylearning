@@ -18,6 +18,7 @@ const mainNavigation = [
   { to: "/notes", label: "Notes", icon: "edit_note" },
   { to: "/planner", label: "Learning Planner", icon: "calendar_month" },
   { to: "/search", label: "Search", icon: "search" },
+  { to: "/assistant", label: "AI Assistant", icon: "smart_toy" },
   { to: "/analytics", label: "Progress & Analytics", icon: "insights" },
   { to: "/admin", label: "Administration", icon: "admin_panel_settings", staffOnly: true },
 ];
