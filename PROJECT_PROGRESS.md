@@ -237,6 +237,13 @@ Phase 9 Git checkpoint: `5fec705 feat: add AI-assisted learning and content gene
 - Added learner-owned AI conversations with lesson/course grounding metadata
   and safe unavailable-provider responses.
 - Full Phase 9 validation: 57 Django tests and 32 frontend tests pass.
+- Added the University of London BSc Computer Science Year 1–3 hierarchy,
+  seven Year 3 specialisms and the CM3070 final project. Module courses are
+  linked through canonical join rows and existing web/algorithms courses are
+  reused where available.
+- Verified the UoL hierarchy in the public programme API and browser: 63
+  programme nodes, seven specialisms and 52 course links.
+- Final backend suite: 61 tests pass. Frontend suite: 32 tests pass.
 - Browser validation of the live app found and fixed direct lesson retrieval
   after the authoring serializer change; lesson pages now retain course,
   previous/next, resource and activity navigation fields.

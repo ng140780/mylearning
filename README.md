@@ -372,9 +372,41 @@ Key API groups:
 The provider status endpoint reports configuration presence but never returns
 the API key.
 
-Final browser and automated validation includes 60 backend tests and 32
+Final browser and automated validation includes 61 backend tests and 32
 frontend tests. Desktop and mobile routes were checked in-browser with no
 remaining route overflow or console/page-error failures.
+
+## University of London BSc hierarchy
+
+The repeatable `load_uol_bsc_specialisms` command builds the
+`bachelor-computer-science` programme with:
+
+- Year 1: Level 4 common modules.
+- Year 2: Level 5 common modules.
+- Year 3: a configurable specialism choice.
+- Final Project: `CM3070`.
+
+The specialism choices are:
+
+- Web and Mobile Development
+- Virtual Reality
+- Games Development
+- Physical Computing and the Internet of Things
+- Data Science
+- Machine Learning and Artificial Intelligence
+- User Experience
+
+The command loads module metadata and REPL resource links from
+[`world-class/REPL`](https://github.com/world-class/REPL). It reuses existing
+canonical courses when available, including web development and Algorithms,
+Part I, and never duplicates those course records.
+
+Run it with:
+
+```bash
+cd backend
+.venv/bin/python manage.py load_uol_bsc_specialisms
+```
 
 ## Current status
 

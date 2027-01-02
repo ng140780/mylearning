@@ -605,3 +605,22 @@ Deletion protection is application-level:
 - Lessons with progress or activity placements cannot be deleted.
 - Topics and sections containing lessons with progress cannot be deleted.
 - Activities with learner submissions cannot be deleted.
+
+## University of London BSc hierarchy
+
+The Bachelor of Computer Science programme is stored through the existing
+self-referencing `ProgrammeNode` model:
+
+- Root: `Year 1`, `Year 2`, `Year 3`
+- Year 1: Level 4 module nodes
+- Year 2: Level 5 module nodes
+- Year 3: a `Specialism Choice` node
+- The choice node: one `Specialism` node per named route
+- Specialism nodes: Level 6 `Module` nodes
+- Year 3: `CM3070 Final Project`
+
+Canonical Level 4, Level 5 and Level 6 module metadata is stored as `Course`
+records. `ProgrammeNodeCourse` join rows associate those reusable modules with
+years, specialisms and the final project. Existing web-development and
+Algorithms, Part I courses are reused as module links where the names match;
+module content is not copied.

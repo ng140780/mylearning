@@ -8,4 +8,5 @@ class Command(BaseCommand):
         # Pathway/programme examples reference the canonical course created first.
         call_command("load_sample_course")
         call_command("load_phase4_samples")
+        call_command("load_uol_bsc_specialisms")
         self.stdout.write(self.style.SUCCESS("MyLearning demonstration data is ready."))

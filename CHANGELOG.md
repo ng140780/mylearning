@@ -425,3 +425,17 @@ Date: 2026-12-30
 - Activity question and assessment component management remains through the
   existing activity APIs/admin; the unified activity page provides creation,
   publication, archive and duplication controls.
+
+## University of London BSc hierarchy
+
+Date: 2027-01-02
+
+- Added an idempotent `load_uol_bsc_specialisms` management command.
+- Expanded the Bachelor of Computer Science programme to Year 1, Year 2 and
+  Year 3.
+- Added seven Level 6 specialism choices and the CM3070 final project.
+- Added canonical Level 4, Level 5 and Level 6 module courses from the
+  `world-class/REPL` curriculum metadata.
+- Reused existing web-development and Algorithms, Part I courses where those
+  modules match existing canonical course records.
+- Added REPL module-resource links to the module courses.

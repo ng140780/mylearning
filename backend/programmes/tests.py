@@ -241,3 +241,72 @@ class AcademicProgrammeApiTests(TestCase):
             .course_id,
             sample_course.id,
         )
+
+    def test_uol_bsc_specialism_command_is_repeatable_and_reuses_courses(self):
+        web_course = Course.objects.create(
+            title="Web Development",
+            slug="introduction-to-web-development",
+            description="A reused canonical web course.",
+            short_description="Web foundations.",
+            estimated_duration=120,
+            publication_status=Course.PublicationStatus.PUBLISHED,
+        )
+        algorithms_course = Course.objects.create(
+            title="Algorithms, Part I",
+            slug="algorithms-part-i",
+            description="Algorithms and data structures.",
+            short_description="Algorithms.",
+            estimated_duration=2880,
+            publication_status=Course.PublicationStatus.PUBLISHED,
+        )
+        call_command("load_uol_bsc_specialisms")
+        first_nodes = ProgrammeNode.objects.filter(
+            programme__slug="bachelor-computer-science"
+        ).count()
+        first_links = ProgrammeNodeCourse.objects.filter(
+            node__programme__slug="bachelor-computer-science"
+        ).count()
+        call_command("load_uol_bsc_specialisms")
+        self.assertEqual(
+            ProgrammeNode.objects.filter(
+                programme__slug="bachelor-computer-science"
+            ).count(),
+            first_nodes,
+        )
+        self.assertEqual(
+            ProgrammeNodeCourse.objects.filter(
+                node__programme__slug="bachelor-computer-science"
+            ).count(),
+            first_links,
+        )
+        bachelor = AcademicProgramme.objects.get(
+            slug="bachelor-computer-science"
+        )
+        self.assertEqual(
+            set(
+                bachelor.nodes.filter(node_type="Specialism").values_list(
+                    "title",
+                    flat=True,
+                )
+            ),
+            {
+                "Web and Mobile Development",
+                "Virtual Reality",
+                "Games Development",
+                "Physical Computing and the Internet of Things",
+                "Data Science",
+                "Machine Learning and Artificial Intelligence",
+                "User Experience",
+            },
+        )
+        year_one = bachelor.nodes.get(title="Year 1", node_type="Year")
+        self.assertEqual(year_one.children.count(), 8)
+        year_two = bachelor.nodes.get(title="Year 2", node_type="Year")
+        self.assertEqual(year_two.children.count(), 8)
+        year_three = bachelor.nodes.get(title="Year 3", node_type="Year")
+        self.assertTrue(
+            year_three.children.filter(
+                title="Choose a Specialism",
+                node_type="Specialism Choice",
+            ).exists()
+        )

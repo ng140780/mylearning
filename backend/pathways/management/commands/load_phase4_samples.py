@@ -90,14 +90,42 @@ class Command(BaseCommand):
             "Bachelor",
             "A configurable undergraduate programme using a year-based structure.",
         )
-        year_one = self._node(bachelor, None, "Year 1", "Year", 0)
-        semester_one = self._node(bachelor, year_one, "Semester 1", "Semester", 0)
-        module = self._node(bachelor, semester_one, "Web Foundations", "Module", 0)
-        self._node(bachelor, module, "Core concepts", "Topic", 0)
-        if web_course:
-            ProgrammeNodeCourse.objects.update_or_create(
-                node=module, course=web_course, defaults={"display_order": 0}
+        uol_hierarchy_exists = (
+            bachelor.nodes.filter(title="Year 3", node_type="Year").exists()
+            and bachelor.nodes.filter(
+                title="Choose a Specialism",
+                node_type="Specialism Choice",
+            ).exists()
+        )
+        if not uol_hierarchy_exists:
+            year_one = self._node(bachelor, None, "Year 1", "Year", 0)
+            semester_one = self._node(
+                bachelor,
+                year_one,
+                "Semester 1",
+                "Semester",
+                0,
             )
+            module = self._node(
+                bachelor,
+                semester_one,
+                "Web Foundations",
+                "Module",
+                0,
+            )
+            self._node(
+                bachelor,
+                module,
+                "Core concepts",
+                "Topic",
+                0,
+            )
+            if web_course:
+                ProgrammeNodeCourse.objects.update_or_create(
+                    node=module,
+                    course=web_course,
+                    defaults={"display_order": 0},
+                )
 
         diploma = self._programme(
             "diploma-in-digital-design",

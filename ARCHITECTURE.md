@@ -435,3 +435,24 @@ and are never serialized or sent to the React application.
   instead of duplicating it.
 - Assistant responses include course-grounded metadata for lesson conversations
   and explicitly mark unavailable providers or general-knowledge context.
+
+## University of London BSc hierarchy
+
+The Bachelor of Computer Science programme uses the existing unlimited-depth
+`ProgrammeNode` hierarchy rather than a fixed qualification schema:
+
+- Year 1 contains the common Level 4 module nodes.
+- Year 2 contains the common Level 5 module nodes.
+- Year 3 contains a `Specialism Choice` node.
+- The choice node contains named `Specialism` nodes for Web and Mobile
+  Development, Virtual Reality, Games Development, Physical Computing and the
+  Internet of Things, Data Science, Machine Learning and Artificial
+  Intelligence, and User Experience.
+- Each specialism contains its Level 6 module nodes.
+- Year 3 also contains the Final Project node.
+
+Specialism modules link to canonical `Course` records. Existing web and
+algorithms courses are reused rather than copied when a Level 4 module maps
+to an existing course. The idempotent
+`load_uol_bsc_specialisms` command replaces the existing sample Bachelor
+course hierarchy and retains the reusable course records.

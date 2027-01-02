@@ -470,3 +470,17 @@ repository.
 - Test learner isolation, duplicate bookmarks, note CRUD, schedule rescheduling,
   search navigation, resource filters, personal export, and analytics
   availability in both Django and React tests.
+
+## University of London BSc hierarchy workflow
+
+- Load the reusable BSc structure with
+  `python manage.py load_uol_bsc_specialisms`.
+- Keep Year 1 and Year 2 nodes as common Level 4 and Level 5 module sets.
+- Keep Year 3 under a `Specialism Choice` node.
+- Add each named specialism as a `Specialism` node and link only its Level 6
+  module courses.
+- Link the final project separately at the Year 3 level.
+- Reuse existing canonical `Course` records for matching web and algorithms
+  modules instead of creating duplicate course content.
+- The command is repeatable and replaces the sample Bachelor node only when
+  learner progress is not attached to that hierarchy.
